@@ -81,11 +81,13 @@
 
 ### 3.4 玩法参数设计
 
-主要参数位于 `src/app.js` 顶部：
+主要参数位于 `src/core/game-config.js`：
 
 ```js
 const PLAY_COST = 3;
-const PRIZE_COUNT = 24;
+const PRIZE_COUNT = 72;
+const PRIZE_STACK_LAYERS = 3;
+const MOVE_STEP = 2;
 const GAME_CONFIG = {
   catchProbability: 0.82,
   liftDropProbability: 0.12,
@@ -98,6 +100,8 @@ const GAME_CONFIG = {
 
 - `PLAY_COST`：每局投币消耗。
 - `PRIZE_COUNT`：娃娃池数量。
+- `PRIZE_STACK_LAYERS`：娃娃视觉堆叠层数。
+- `MOVE_STEP`：每次方向输入移动夹爪的 board 坐标步长。
 - `catchProbability`：夹爪闭合点覆盖娃娃后的基础抓住概率。
 - `liftDropProbability`：夹起后上升到最高点阶段的掉落概率。
 - `carryDropProbability`：从最高点移动到出口阶段的基础掉落概率。
@@ -117,10 +121,10 @@ carryDropProbability + distanceFactor * carryDistanceDropFactor
 
 ```js
 const PLAY_AREA = {
-  minX: 12,
-  maxX: 88,
-  minY: 20,
-  maxY: 72,
+  minX: 4,
+  maxX: 96,
+  minY: 8,
+  maxY: 92,
 };
 ```
 
@@ -130,6 +134,16 @@ const PLAY_AREA = {
 - 初始娃娃分布。
 - 掉落后娃娃位置回写。
 - 掉落后位置限制。
+
+Three.js 场景通过 `src/assets/machine-definitions.js` 中的 `boardMapping` 将 board 坐标映射到机柜内部地板。该映射应尽量覆盖可见箱体内部，同时保留少量边框安全距离，避免出现大片可见空白区域无法分布娃娃或移动夹爪。
+
+### 3.6 娃娃堆叠设计
+
+娃娃使用多层软体堆叠表现。业务层仍使用精确 board 坐标判断最近娃娃和抓取结果，视觉层根据 `stackLayer`、`compression` 和软体堆叠参数计算高度与压缩形变。
+
+- 多层堆叠由 `PRIZE_STACK_LAYERS` 控制。
+- 娃娃允许一定重叠和压缩，避免刚体式完全分离。
+- 中途掉落后会回写最终 board 坐标、层级和压缩状态，保持业务位置和视觉位置一致。
 
 ## 4. 技术架构
 
@@ -141,6 +155,13 @@ const PLAY_AREA = {
 ├── styles.css
 ├── manifest.webmanifest
 ├── src
+│   ├── assets
+│   │   ├── machine-definitions.js
+│   │   ├── material-tokens.js
+│   │   └── prize-definitions.js
+│   ├── core
+│   │   ├── game-config.js
+│   │   └── prize-rules.js
 │   ├── app.js
 │   ├── i18n.js
 │   └── scene-adapter.js
@@ -153,8 +174,13 @@ const PLAY_AREA = {
 
 - `index.html`：页面结构、PWA manifest、Three.js import map、应用入口。
 - `styles.css`：布局、控制区、响应式适配和 canvas 容器样式。
-- `src/app.js`：业务状态、玩法参数、投币、移动、抓取判定、库存和掉落回写。
-- `src/scene-adapter.js`：Three.js 场景、模型、相机、OrbitControls、抓取动画和物理表现。
+- `src/app.js`：Web 页面业务编排、投币、移动、抓取流程、库存展示和状态同步。
+- `src/core/game-config.js`：玩法参数、可抓区域、移动步长和出口 board 坐标。
+- `src/core/prize-rules.js`：奖池生成、距离计算、最近可抓娃娃查找和通用数值工具。
+- `src/assets/prize-definitions.js`：娃娃类型、形状、颜色、尺寸和文案 key 等引擎无关资源描述。
+- `src/assets/machine-definitions.js`：机台、夹爪、出口和物理调参的引擎无关描述。
+- `src/assets/material-tokens.js`：Three.js 当前使用的颜色和材质 token，后续可映射到其他引擎材质。
+- `src/scene-adapter.js`：Three.js 场景适配层，负责将资源描述转成 mesh、相机、动画和物理表现。
 - `src/i18n.js`：中英文文案配置。
 - `manifest.webmanifest`：PWA 基础配置。
 
@@ -203,11 +229,13 @@ http://127.0.0.1:4173/
 
 ### 5.3 参数调整
 
-修改 `src/app.js` 顶部配置后刷新页面即可生效：
+修改 `src/core/game-config.js` 配置后刷新页面即可生效：
 
 ```js
 const PLAY_COST = 3;
-const PRIZE_COUNT = 24;
+const PRIZE_COUNT = 72;
+const PRIZE_STACK_LAYERS = 3;
+const MOVE_STEP = 2;
 const GAME_CONFIG = {
   catchProbability: 0.82,
   liftDropProbability: 0.12,

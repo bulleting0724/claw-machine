@@ -13,6 +13,8 @@ Before any code change:
 2. Read `.agents/TASKS.md`.
 3. Inspect the files directly affected by the request.
 4. Identify whether the change belongs to core gameplay, rendering, platform adaptation, configuration, documentation, or deployment.
+5. Write a brief design summary before editing files. Include the intended behavior, impacted layers, platform considerations, and validation plan.
+6. Only begin coding after the design summary is clear.
 
 After completing any code change:
 
@@ -114,6 +116,7 @@ Use this checklist for every implementation task:
 
 - Read `PRODUCT.md`.
 - Read `.agents/TASKS.md`.
+- Write a brief design summary before coding.
 - Preserve or update documented product behavior.
 - Keep core logic reusable across platforms.
 - Move visual asset/resource data out of business logic when touching related code.

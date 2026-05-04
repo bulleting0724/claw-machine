@@ -1,21 +1,27 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import {
+  cabinetDefinition,
+  clawDefinition,
+  exitDefinition,
+  physicsTuning,
+  softPileDefinition,
+} from "./assets/machine-definitions.js";
+import { materialTokens } from "./assets/material-tokens.js";
+import { PLAY_AREA } from "./core/game-config.js";
 
-const CABINET_WIDTH = 8.4;
-const CABINET_DEPTH = 6.2;
-const CABINET_HEIGHT = 6.6;
-const FLOOR_Y = -2.15;
-const CLAW_ANCHOR_Y = 4.18;
-const CLAW_HOME_Y = 2.75;
-const CLAW_DROP_Y = -0.75;
+const CABINET_WIDTH = cabinetDefinition.width;
+const CABINET_DEPTH = cabinetDefinition.depth;
+const CABINET_HEIGHT = cabinetDefinition.height;
+const FLOOR_Y = cabinetDefinition.floorY;
+const BOARD_X_HALF = CABINET_WIDTH * cabinetDefinition.boardMapping.xHalfRatio;
+const BOARD_Z_HALF = CABINET_DEPTH * cabinetDefinition.boardMapping.zHalfRatio;
+const CLAW_ANCHOR_Y = clawDefinition.anchorY;
+const CLAW_HOME_Y = clawDefinition.homeY;
+const CLAW_DROP_Y = clawDefinition.dropY;
 const EXIT_POSITION = new THREE.Vector3(-CABINET_WIDTH * 0.35, CLAW_HOME_Y, CABINET_DEPTH * 0.36);
-const EXIT_DROP_Y = FLOOR_Y + 0.18;
-const PLAY_AREA = {
-  minX: 12,
-  maxX: 88,
-  minY: 20,
-  maxY: 72,
-};
+EXIT_POSITION.set(CABINET_WIDTH * exitDefinition.xRatio, CLAW_HOME_Y, CABINET_DEPTH * exitDefinition.zRatio);
+const EXIT_DROP_Y = FLOOR_Y + exitDefinition.dropYOffset;
 
 const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
@@ -58,9 +64,11 @@ export class SceneAdapter {
 
     prizes.forEach((prize) => {
       const group = this.createPrize(prize);
-      group.position.copy(this.positionToWorld(prize.position));
+      group.position.copy(this.positionToWorld(prize.position, prize));
       group.userData.home = group.position.clone();
       group.userData.baseY = group.position.y;
+      group.userData.stackLayer = prize.stackLayer ?? 0;
+      group.userData.compression = prize.compression ?? 0;
       this.scene.add(group);
       this.prizeGroups.set(prize.id, group);
       this.prizeNodes.set(prize.id, group);
@@ -87,6 +95,18 @@ export class SceneAdapter {
     this.currentClawPosition = position;
     const target = this.positionToWorld(position);
     this.clawGoal.set(target.x, CLAW_HOME_Y, target.z);
+  }
+
+  updatePrizePosition(prizeId, prizeData) {
+    const prize = this.prizeGroups.get(prizeId);
+    if (!prize) return;
+
+    const world = this.boardToWorldPosition(prizeData.position, prizeData);
+    prize.position.copy(world);
+    prize.userData.home = world.clone();
+    prize.userData.baseY = world.y;
+    prize.userData.stackLayer = prizeData.stackLayer ?? 0;
+    prize.userData.compression = prizeData.compression ?? 0;
   }
 
   setCamera(camera) {
@@ -160,7 +180,6 @@ export class SceneAdapter {
       prize.userData.dropStarted = false;
       prize.userData.dropPromise = null;
       prize.userData.caught = false;
-      prize.userData.baseY = FLOOR_Y + 0.52;
       this.clampPrizeToPlayArea(prize);
       prize.scale.setScalar(1);
     } else if (success && prize) {
@@ -193,7 +212,6 @@ export class SceneAdapter {
         prize.userData.dropStarted = false;
         prize.userData.dropPromise = null;
         prize.userData.caught = false;
-        prize.userData.baseY = FLOOR_Y + 0.52;
         this.clampPrizeToPlayArea(prize);
         prize.scale.setScalar(1);
       } else {
@@ -224,7 +242,7 @@ export class SceneAdapter {
       prizeId,
       dropped,
       dropStage: liftDropped ? "lift" : carryDropped ? "carry" : null,
-      dropPosition: dropped && prize ? this.worldToBoardPosition(prize.position) : null,
+      dropPosition: dropped && prize ? this.getPrizeBoardState(prize) : null,
     };
   }
 
@@ -279,23 +297,15 @@ export class SceneAdapter {
   }
 
   createCabinet() {
-    const frameMaterial = new THREE.MeshStandardMaterial({
-      color: 0x253143,
-      metalness: 0.42,
-      roughness: 0.34,
-    });
+    const frameMaterial = createStandardMaterial(materialTokens.cabinetFrame);
     const glassMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x9cecff,
-      roughness: 0.08,
-      transmission: 0.5,
-      transparent: true,
-      opacity: 0.2,
+      ...materialTokens.glass,
       side: THREE.DoubleSide,
     });
 
     const floor = new THREE.Mesh(
       new THREE.BoxGeometry(CABINET_WIDTH, 0.18, CABINET_DEPTH),
-      new THREE.MeshStandardMaterial({ color: 0x1f2735, roughness: 0.74 }),
+      createStandardMaterial(materialTokens.cabinetFloor),
     );
     floor.position.y = FLOOR_Y;
     floor.receiveShadow = true;
@@ -303,7 +313,7 @@ export class SceneAdapter {
 
     const back = new THREE.Mesh(
       new THREE.BoxGeometry(CABINET_WIDTH, CABINET_HEIGHT, 0.16),
-      new THREE.MeshStandardMaterial({ color: 0x172131, roughness: 0.7 }),
+      createStandardMaterial(materialTokens.cabinetBack),
     );
     back.position.set(0, 0.95, -CABINET_DEPTH / 2);
     back.receiveShadow = true;
@@ -354,18 +364,8 @@ export class SceneAdapter {
   }
 
   createExit() {
-    const baseMaterial = new THREE.MeshStandardMaterial({
-      color: 0x121922,
-      roughness: 0.68,
-      metalness: 0.12,
-    });
-    const trimMaterial = new THREE.MeshStandardMaterial({
-      color: 0xffc857,
-      emissive: 0x4a2b00,
-      emissiveIntensity: 0.28,
-      roughness: 0.38,
-      metalness: 0.2,
-    });
+    const baseMaterial = createStandardMaterial(materialTokens.exitBase);
+    const trimMaterial = createStandardMaterial(materialTokens.exitTrim);
 
     const chute = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.2, 1.05), baseMaterial);
     chute.position.set(EXIT_POSITION.x, FLOOR_Y + 0.02, EXIT_POSITION.z);
@@ -390,19 +390,13 @@ export class SceneAdapter {
     this.scene.add(this.clawTarget);
 
     this.cable = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.045, 0.052, 1, 18),
-      new THREE.MeshStandardMaterial({
-        color: 0xf4fbff,
-        emissive: 0x9bdcff,
-        emissiveIntensity: 0.35,
-        metalness: 0.5,
-        roughness: 0.2,
-      }),
+      new THREE.CylinderGeometry(clawDefinition.cableRadiusTop, clawDefinition.cableRadiusBottom, 1, 18),
+      createStandardMaterial(materialTokens.cable),
     );
     this.cable.castShadow = true;
     this.scene.add(this.cable);
 
-    const headMaterial = new THREE.MeshStandardMaterial({ color: 0xc8d5e3, metalness: 0.58, roughness: 0.22 });
+    const headMaterial = createStandardMaterial(materialTokens.metalLight);
     const head = new THREE.Mesh(
       new THREE.SphereGeometry(0.34, 32, 18),
       headMaterial,
@@ -423,7 +417,7 @@ export class SceneAdapter {
 
     const socket = new THREE.Mesh(
       new THREE.CylinderGeometry(0.2, 0.28, 0.18, 28),
-      new THREE.MeshStandardMaterial({ color: 0xc8d5e3, metalness: 0.5, roughness: 0.25 }),
+      createStandardMaterial(materialTokens.metalLight),
     );
     socket.position.y = 0.22;
     socket.castShadow = true;
@@ -453,7 +447,7 @@ export class SceneAdapter {
 
       const tip = new THREE.Mesh(
         new THREE.ConeGeometry(0.07, 0.16, 16),
-        new THREE.MeshStandardMaterial({ color: 0xf0f6ff, metalness: 0.62, roughness: 0.2 }),
+        createStandardMaterial({ color: 0xf0f6ff, metalness: 0.62, roughness: 0.2 }),
       );
       tip.position.set(0, -0.91, 0.31);
       tip.rotation.x = Math.PI;
@@ -473,26 +467,27 @@ export class SceneAdapter {
 
   createPrize(prize) {
     const color = new THREE.Color(prize.color);
-    const bodyMaterial = new THREE.MeshStandardMaterial({
+    const bodyMaterial = createStandardMaterial({
       color,
       roughness: 0.62,
       metalness: 0.04,
     });
-    const accentMaterial = new THREE.MeshStandardMaterial({ color: 0xf7fbff, roughness: 0.5 });
-    const darkMaterial = new THREE.MeshStandardMaterial({ color: 0x171b22, roughness: 0.55 });
+    const accentMaterial = createStandardMaterial(materialTokens.plushAccent);
+    const darkMaterial = createStandardMaterial(materialTokens.plushDark);
     const group = new THREE.Group();
 
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.46, 32, 24), bodyMaterial);
     const size = prize.size ?? 1;
-    body.scale.set(size, size * 1.08, size * 0.92);
+    const compression = Math.min(prize.compression ?? 0, softPileDefinition.maxCompression);
+    body.scale.set(size * (1 + compression * 0.45), size * (1.08 - compression), size * (0.92 + compression * 0.3));
     body.castShadow = true;
     body.receiveShadow = true;
     group.add(body);
 
-    if (prize.kind === "bunny") {
+    if (prize.shape === "bunny") {
       this.addEar(group, -0.22, bodyMaterial);
       this.addEar(group, 0.22, bodyMaterial);
-    } else if (prize.kind === "dino") {
+    } else if (prize.shape === "dino") {
       [-0.25, 0, 0.25].forEach((x) => {
         const spike = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.32, 4), accentMaterial);
         spike.position.set(x, 0.57, -0.12);
@@ -500,7 +495,7 @@ export class SceneAdapter {
         spike.castShadow = true;
         group.add(spike);
       });
-    } else if (prize.kind === "bear" || prize.kind === "cat") {
+    } else if (prize.shape === "bear" || prize.shape === "cat") {
       this.addRoundEar(group, -0.34, bodyMaterial);
       this.addRoundEar(group, 0.34, bodyMaterial);
     }
@@ -516,7 +511,7 @@ export class SceneAdapter {
       group.add(eye);
     });
 
-    group.position.y = FLOOR_Y + 0.52;
+    group.position.y = this.getPrizeFloorY(prize);
     return group;
   }
 
@@ -542,27 +537,33 @@ export class SceneAdapter {
     this.scene.add(beam);
   }
 
-  positionToWorld(position) {
+  positionToWorld(position, prizeData = null) {
     return this.tmpVector.set(
-      THREE.MathUtils.mapLinear(position.x, 0, 100, -CABINET_WIDTH * 0.38, CABINET_WIDTH * 0.38),
-      FLOOR_Y + 0.52,
-      THREE.MathUtils.mapLinear(position.y, 0, 100, -CABINET_DEPTH * 0.32, CABINET_DEPTH * 0.32),
+      THREE.MathUtils.mapLinear(position.x, 0, 100, -BOARD_X_HALF, BOARD_X_HALF),
+      prizeData ? this.getPrizeFloorY(prizeData) : FLOOR_Y + 0.52,
+      THREE.MathUtils.mapLinear(position.y, 0, 100, -BOARD_Z_HALF, BOARD_Z_HALF),
     ).clone();
   }
 
   worldToBoardPosition(world) {
     return {
-      x: THREE.MathUtils.mapLinear(world.x, -CABINET_WIDTH * 0.38, CABINET_WIDTH * 0.38, 0, 100),
-      y: THREE.MathUtils.mapLinear(world.z, -CABINET_DEPTH * 0.32, CABINET_DEPTH * 0.32, 0, 100),
+      x: THREE.MathUtils.mapLinear(world.x, -BOARD_X_HALF, BOARD_X_HALF, 0, 100),
+      y: THREE.MathUtils.mapLinear(world.z, -BOARD_Z_HALF, BOARD_Z_HALF, 0, 100),
     };
   }
 
-  boardToWorldPosition(position) {
+  boardToWorldPosition(position, prizeData = null) {
     return new THREE.Vector3(
-      THREE.MathUtils.mapLinear(position.x, 0, 100, -CABINET_WIDTH * 0.38, CABINET_WIDTH * 0.38),
-      FLOOR_Y + 0.52,
-      THREE.MathUtils.mapLinear(position.y, 0, 100, -CABINET_DEPTH * 0.32, CABINET_DEPTH * 0.32),
+      THREE.MathUtils.mapLinear(position.x, 0, 100, -BOARD_X_HALF, BOARD_X_HALF),
+      prizeData ? this.getPrizeFloorY(prizeData) : FLOOR_Y + 0.52,
+      THREE.MathUtils.mapLinear(position.y, 0, 100, -BOARD_Z_HALF, BOARD_Z_HALF),
     );
+  }
+
+  getPrizeFloorY(prizeData) {
+    const stackLayer = prizeData.stackLayer ?? 0;
+    const compression = Math.min(prizeData.compression ?? 0, softPileDefinition.maxCompression);
+    return FLOOR_Y + 0.52 + stackLayer * softPileDefinition.layerHeight - compression;
   }
 
   clampPrizeToPlayArea(prize) {
@@ -571,10 +572,23 @@ export class SceneAdapter {
       x: clamp(board.x, PLAY_AREA.minX, PLAY_AREA.maxX),
       y: clamp(board.y, PLAY_AREA.minY, PLAY_AREA.maxY),
     };
-    const world = this.boardToWorldPosition(clamped);
+    prize.userData.stackLayer = 0;
+    prize.userData.compression = 0.05;
+    const world = this.boardToWorldPosition(clamped, prize.userData);
     prize.position.x = world.x;
     prize.position.z = world.z;
-    prize.position.y = FLOOR_Y + 0.52;
+    prize.position.y = world.y;
+    prize.userData.baseY = world.y;
+  }
+
+  getPrizeBoardState(prize) {
+    const position = this.worldToBoardPosition(prize.position);
+    return {
+      x: position.x,
+      y: position.y,
+      stackLayer: prize.userData.stackLayer ?? 0,
+      compression: prize.userData.compression ?? 0,
+    };
   }
 
   updateRailPosition(x, z) {
@@ -612,8 +626,8 @@ export class SceneAdapter {
   playPrizeDrop(prize, floorY, options = {}) {
     const start = prize.position.clone();
     const velocity = new THREE.Vector3(options.driftX ?? 0.16, 0, options.driftZ ?? -0.08);
-    const gravity = 9.8;
-    const bounce = 0.28;
+    const gravity = physicsTuning.dropGravity;
+    const bounce = physicsTuning.dropBounce;
     let elapsed = 0;
     let bounces = 0;
 
@@ -657,7 +671,7 @@ export class SceneAdapter {
   }
 
   setClawOpen(open) {
-    const spread = open ? 0.66 : 0.08;
+    const spread = open ? clawDefinition.openSpread : clawDefinition.closedSpread;
     this.fingers.forEach((finger, index) => {
       finger.rotation.x = spread;
       finger.rotation.z = index === 2 ? -spread * 0.35 : spread * 0.35;
@@ -675,8 +689,8 @@ export class SceneAdapter {
   updateClawPhysics(delta) {
     if (this.isGrabbing) return;
 
-    const stiffness = 26;
-    const damping = 6.4;
+    const stiffness = physicsTuning.clawSpringStiffness;
+    const damping = physicsTuning.clawSpringDamping;
     const accelerationX = (this.clawGoal.x - this.clawTarget.position.x) * stiffness - this.clawVelocity.x * damping;
     const accelerationZ = (this.clawGoal.z - this.clawTarget.position.z) * stiffness - this.clawVelocity.z * damping;
 
@@ -786,4 +800,8 @@ function easeIn(t) {
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
+}
+
+function createStandardMaterial(definition) {
+  return new THREE.MeshStandardMaterial(definition);
 }

@@ -1,61 +1,29 @@
 import { createTranslator, languages } from "./i18n.js";
 import { SceneAdapter } from "./scene-adapter.js";
+import { prizeTypes } from "./assets/prize-definitions.js";
+import {
+  EXIT_BOARD_POSITION,
+  GAME_CONFIG,
+  MOVE_STEP,
+  PLAY_AREA,
+  PLAY_COST,
+  PRIZE_COUNT,
+  PRIZE_STACK_LAYERS,
+} from "./core/game-config.js";
+import {
+  clamp,
+  createPrizePool,
+  getBoardDistance,
+  getNearestAvailablePrize,
+  getPrizeDistance,
+} from "./core/prize-rules.js";
 
-const PLAY_COST = 3;
-const PRIZE_COUNT = 24;
-const GAME_CONFIG = {
-  catchProbability: 0.82,
-  liftDropProbability: 0.12,
-  carryDropProbability: 0.45,
-  carryDistanceDropFactor: 0.32,
-};
-const PLAY_AREA = {
-  minX: 12,
-  maxX: 88,
-  minY: 20,
-  maxY: 72,
-};
-const EXIT_BOARD_POSITION = {
-  x: PLAY_AREA.minX,
-  y: PLAY_AREA.maxY,
-};
-
-const prizeTypes = [
-  {
-    kind: "bunny",
-    nameKey: "prize.bunny",
-    rarityKey: "rarity.common",
-    icon: "兔",
-    color: "#ff9fbd",
-    size: 1.08,
-  },
-  {
-    kind: "dino",
-    nameKey: "prize.dino",
-    rarityKey: "rarity.rare",
-    icon: "龙",
-    color: "#62e6c4",
-    size: 1.18,
-  },
-  {
-    kind: "bear",
-    nameKey: "prize.bear",
-    rarityKey: "rarity.common",
-    icon: "熊",
-    color: "#ffc857",
-    size: 1.24,
-  },
-  {
-    kind: "cat",
-    nameKey: "prize.cat",
-    rarityKey: "rarity.epic",
-    icon: "猫",
-    color: "#8f7cff",
-    size: 1.02,
-  },
-];
-
-const prizes = createPrizePool(PRIZE_COUNT);
+const prizes = createPrizePool({
+  count: PRIZE_COUNT,
+  prizeTypes,
+  playArea: PLAY_AREA,
+  stackLayers: PRIZE_STACK_LAYERS,
+});
 
 const state = {
   balance: 30,
@@ -182,7 +150,7 @@ function syncText() {
 }
 
 function syncState() {
-  const target = state.coinInserted ? getNearestAvailablePrize(state.claw) : null;
+  const target = state.coinInserted ? getNearestAvailablePrize(prizes, state.claw) : null;
   nodes.balanceValue.textContent = state.balance;
   nodes.selectedPrice.textContent = `${PLAY_COST} ${translator.t("wallet.coins")}`;
   nodes.grabButton.disabled = !state.coinInserted || state.busy || !hasAvailablePrize();
@@ -219,12 +187,11 @@ function moveClaw(direction) {
     return;
   }
 
-  const step = 6;
   const next = { ...state.claw };
-  if (direction === "up") next.y -= step;
-  if (direction === "down") next.y += step;
-  if (direction === "left") next.x -= step;
-  if (direction === "right") next.x += step;
+  if (direction === "up") next.y -= MOVE_STEP;
+  if (direction === "down") next.y += MOVE_STEP;
+  if (direction === "left") next.x -= MOVE_STEP;
+  if (direction === "right") next.x += MOVE_STEP;
 
   state.claw = {
     x: clamp(next.x, PLAY_AREA.minX, PLAY_AREA.maxX),
@@ -247,7 +214,7 @@ async function grab() {
 
   const result = await scene.playGrab({
     pickPrize: (dropPosition) => {
-      const target = getNearestAvailablePrize(dropPosition);
+      const target = getNearestAvailablePrize(prizes, dropPosition);
       if (!target) return null;
       const isCovered = getPrizeDistance(dropPosition, target) <= target.catchRadius;
       const isCaught = Math.random() <= GAME_CONFIG.catchProbability;
@@ -278,6 +245,9 @@ async function grab() {
         x: clamp(result.dropPosition.x, PLAY_AREA.minX, PLAY_AREA.maxX),
         y: clamp(result.dropPosition.y, PLAY_AREA.minY, PLAY_AREA.maxY),
       };
+      target.stackLayer = result.dropPosition.stackLayer ?? 0;
+      target.compression = result.dropPosition.compression ?? 0.05;
+      scene.updatePrizePosition(target.id, target);
     }
     setStatus("status.drop");
   } else {
@@ -290,23 +260,8 @@ async function grab() {
   syncState();
 }
 
-function getNearestAvailablePrize(position) {
-  const nearest = prizes
-    .filter((prize) => !prize.caught)
-    .reduce((nearest, prize) => {
-      const distance = getPrizeDistance(position, prize);
-      return !nearest || distance < nearest.distance ? { prize, distance } : nearest;
-    }, null);
-
-  return nearest?.prize ?? null;
-}
-
-function getPrizeDistance(position, prize) {
-  return Math.hypot(position.x - prize.position.x, position.y - prize.position.y);
-}
-
 function getBoardDistanceToExit(position) {
-  return Math.hypot(position.x - EXIT_BOARD_POSITION.x, position.y - EXIT_BOARD_POSITION.y);
+  return getBoardDistance(position, EXIT_BOARD_POSITION);
 }
 
 function hasAvailablePrize() {
@@ -316,41 +271,4 @@ function hasAvailablePrize() {
 function setStatus(key) {
   nodes.roundStatus.dataset.i18n = key;
   nodes.roundStatus.textContent = translator.t(key);
-}
-
-function createPrizePool(count) {
-  const random = seededRandom(20260503);
-  const columns = Math.ceil(Math.sqrt(count * 1.25));
-  const rows = Math.ceil(count / columns);
-
-  return Array.from({ length: count }, (_, index) => {
-    const type = prizeTypes[index % prizeTypes.length];
-    const col = index % columns;
-    const row = Math.floor(index / columns);
-    const x = 16 + ((col + 0.5) / columns) * 68 + (random() - 0.5) * 7;
-    const y = 30 + ((row + 0.5) / rows) * 34 + (random() - 0.5) * 6;
-
-    return {
-      ...type,
-      id: `${type.kind}-${index + 1}`,
-      catchRadius: 4.2 + type.size * 2.2,
-      position: {
-        x: clamp(x, PLAY_AREA.minX, PLAY_AREA.maxX),
-        y: clamp(y, PLAY_AREA.minY, PLAY_AREA.maxY),
-      },
-      caught: false,
-    };
-  });
-}
-
-function seededRandom(seed) {
-  let value = seed;
-  return () => {
-    value = (value * 1664525 + 1013904223) % 4294967296;
-    return value / 4294967296;
-  };
-}
-
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
 }
