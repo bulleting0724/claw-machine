@@ -39,6 +39,16 @@ button {
   border: 0;
   color: inherit;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+select,
+.control-deck,
+.viewport-toolbar,
+.top-actions {
+  touch-action: manipulation;
 }
 
 button:disabled {

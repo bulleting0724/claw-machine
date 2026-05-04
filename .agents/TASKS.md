@@ -41,3 +41,19 @@ This file records completed implementation tasks for future agents. Read it befo
 - Platform notes: The expanded board remains engine-neutral and improves Web/PC and mobile control consistency because visual floor coverage, business board coordinates, and claw reach now share the same mapping. Future Android/iOS/PC shells should preserve the same board coordinate contract.
 - Validation: Ran `node --check` for `src/scene-adapter.js`, `src/core/game-config.js`, `src/assets/machine-definitions.js`, and `src/app.js`; checked local static server returns 200 for `src/scene-adapter.js`, `src/assets/machine-definitions.js`, and `src/core/game-config.js`.
 - Follow-ups: Tune `boardMapping` visually after browser verification if the claw reaches too close to glass or cabinet frame.
+
+## 2026-05-04 - Platform Publishing Documents
+
+- Request: Split the Steam, Android Google Play, and iOS App Store publishing guidance into separate Markdown documents for later reference.
+- Changes: Added `docs/publishing-steam.md`, `docs/publishing-google-play.md`, and `docs/publishing-app-store.md` with platform-specific flow, costs, package requirements, compliance notes, Claw Arena adaptation checklists, and timeline estimates.
+- Platform notes: Documents explicitly distinguish PC/Steam executable packaging, Android AAB packaging, and iOS App Store packaging while preserving the core/assets/platform separation needed for future engine replacement.
+- Validation: Created Markdown documents, verified the `docs` directory exists, and did not modify runtime code.
+- Follow-ups: Re-check official platform fees and testing requirements before any real submission, because store policies can change.
+
+## 2026-05-04 - Mobile Button Double-Tap Zoom Fix
+
+- Request: Identify whether direction-button taps on mobile being treated as page double-tap zoom is a problem, and fix it if needed.
+- Changes: Updated `styles.css` so buttons and control groups use `touch-action: manipulation`, preventing high-frequency control taps from triggering mobile browser double-tap page zoom. Updated `PRODUCT.md` with mobile interaction notes.
+- Platform notes: Fix targets mobile Web/Android/iOS touch behavior while preserving PC mouse/keyboard behavior and keeping Three.js canvas gestures available for camera control.
+- Validation: Ran CSS/content checks for the updated touch-action rules and verified the local static server returns 200 for `styles.css`.
+- Follow-ups: Test on real iOS Safari and Android Chrome hardware to confirm each browser honors the touch-action behavior consistently.
