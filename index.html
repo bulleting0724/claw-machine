@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10131a" />
+    <title>Claw Arena Demo</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <h1 data-i18n="game.title">抓娃娃竞技场</h1>
+            <p data-i18n="game.subtitle">真实 3D 体验 Demo</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <label class="language-switch">
+            <span data-i18n="settings.language">语言</span>
+            <select id="languageSelect" aria-label="Language"></select>
+          </label>
+          <div class="wallet">
+            <span data-i18n="wallet.balance">余额</span>
+            <strong><span id="balanceValue">30</span> <span data-i18n="wallet.coins">币</span></strong>
+          </div>
+          <button id="rechargeButton" class="button primary" type="button" data-i18n="wallet.recharge">充值</button>
+        </div>
+      </header>
+
+      <main class="game-layout">
+        <section class="machine-panel" aria-label="Claw machine">
+          <div class="viewport-toolbar">
+            <div class="status-chip">
+              <span class="status-dot"></span>
+              <span id="roundStatus" data-i18n="status.ready">请选择娃娃并投币</span>
+            </div>
+            <div class="camera-toggle" role="group" aria-label="Camera">
+              <button class="icon-button active" type="button" data-camera="front" data-i18n="camera.front">正面</button>
+              <button class="icon-button" type="button" data-camera="top" data-i18n="camera.top">顶视</button>
+            </div>
+          </div>
+
+          <div id="sceneRoot" class="scene-root camera-front">
+            <div class="machine-3d">
+              <div class="cabinet-back"></div>
+              <div class="rail rail-x"></div>
+              <div class="rail rail-y"></div>
+              <div id="clawRig" class="claw-rig" style="--claw-x: 50%; --claw-y: 38%; --claw-z: 0">
+                <div class="claw-cable"></div>
+                <div id="clawHead" class="claw-head">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+              <div id="prizeFloor" class="prize-floor"></div>
+              <div class="glass glass-left"></div>
+              <div class="glass glass-right"></div>
+              <div class="glass glass-front"></div>
+              <div class="cabinet-frame"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side-panel">
+          <section class="panel-section">
+            <div class="section-heading">
+              <h2 data-i18n="prize.select">选择奖品</h2>
+              <span id="selectedPrice">3</span>
+            </div>
+            <div id="prizeList" class="prize-list" aria-label="Prize list"></div>
+          </section>
+
+          <section class="panel-section compact">
+            <div class="section-heading">
+              <h2 data-i18n="wallet.recharge">充值</h2>
+              <span data-i18n="wallet.quickPacks">快捷套餐</span>
+            </div>
+            <div class="recharge-grid">
+              <button class="pack-button" type="button" data-pack="10">+10</button>
+              <button class="pack-button" type="button" data-pack="30">+30</button>
+              <button class="pack-button" type="button" data-pack="100">+100</button>
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="control-deck">
+        <button id="coinButton" class="button coin" type="button" data-i18n="coin.insert">投币</button>
+
+        <div class="direction-pad" aria-label="Move claw">
+          <button type="button" data-move="up" aria-label="Up">▲</button>
+          <button type="button" data-move="left" aria-label="Left">◀</button>
+          <button type="button" data-move="down" aria-label="Down">▼</button>
+          <button type="button" data-move="right" aria-label="Right">▶</button>
+        </div>
+
+        <button id="grabButton" class="grab-button" type="button" disabled data-i18n="control.grab">抓取</button>
+      </footer>
+    </div>
+
+    <template id="prizeTemplate">
+      <div class="prize-card">
+        <span class="prize-emoji"></span>
+        <span class="prize-meta">
+          <strong></strong>
+          <small></small>
+        </span>
+        <span class="prize-cost"></span>
+      </div>
+    </template>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
