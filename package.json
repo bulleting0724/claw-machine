@@ -1,0 +1,47 @@
+{
+  "name": "claw-arena-demo",
+  "version": "1.0.0",
+  "description": "Claw Arena 3D demo packaged for web and PC.",
+  "author": "Claw Arena Demo",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "electron:dev": "electron .",
+    "pack:win": "electron-builder --win dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.clawarena.demo",
+    "productName": "Claw Arena Demo",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "styles.css",
+      "manifest.webmanifest",
+      "src/**/*",
+      "electron/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.games"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Game"
+    }
+  },
+  "devDependencies": {
+    "electron": "^30.5.1",
+    "electron-builder": "^24.13.3"
+  }
+}

@@ -8,7 +8,7 @@
 
 - 3D 抓娃娃交互体验
 - 夹爪移动、惯性、晃动和抓取过程表现
-- 抓取概率、上升掉落概率、运输掉落概率等可配置玩法参数
+- 基于落点质量、夹持稳定度、娃娃难度、上升阶段和运输距离的可配置概率模型
 - Web/PWA 形态的轻量部署
 
 ## 2. 当前功能范围
@@ -18,12 +18,13 @@
 - 用户拥有初始余额。
 - 用户点击投币后，可通过方向按钮或键盘方向键移动夹爪。
 - 点击抓取后，夹爪缓慢下降，最低点闭合。
-- 系统根据闭合瞬间夹爪位置、娃娃位置、娃娃大小和抓取概率判定是否抓住。
+- 系统根据闭合瞬间夹爪位置、娃娃位置、娃娃大小、娃娃难度和本局机器状态计算落点质量与夹持稳定度，并判定是否抓住。
 - 抓住后，夹爪先垂直上升到最高点。
-- 上升过程中可按配置概率发生掉落。
+- 上升过程中会根据同一份夹持稳定度、落点质量、娃娃滑度和层级判定是否掉落。
 - 未掉落时，夹爪本体、钢索和娃娃一起移动到出口。
-- 运输过程中掉落概率会随夹起位置到出口的距离增加。
+- 运输过程中掉落概率会结合夹持稳定度、运输距离、娃娃重量和摆动风险动态计算。
 - 到达出口后，夹爪释放娃娃，娃娃以物理掉落动画进入出口。
+- 每局都会根据成功、未夹住、上升掉落或运输掉落发放少量奖券反馈，成功抓到重复类型娃娃时会转为重复奖励。
 - 中途掉落的娃娃会回到可抓区域，并更新业务位置，后续仍可继续抓取。
 
 ### 2.2 3D 表现
@@ -31,7 +32,10 @@
 - Three.js WebGL 场景。
 - 3D 娃娃机机柜、玻璃、灯光、轨道、出口和娃娃。
 - 独立钢索从上方轨道连接到夹爪。
-- 三爪夹模型，包含金属头、环形连接件和带钩爪臂。
+- 三爪夹模型参考街机夹爪比例，包含顶部白色移动小车、分段伸缩中轴、金属掌座、关节、细长弧形钩爪、橡胶夹持垫和高光边。
+- 夹爪默认张开，最低点闭合时有短动画和明显角度变化；闭合与抓住态需要保留包裹空间，避免三根爪尖聚拢到同一点。
+- 抓住娃娃后会显示夹持接触点，娃娃会以被夹住的部位为支点偏移和摆动，而不是简单吸附在夹爪正下方。
+- 碰到边缘但没有夹牢时，目标娃娃需要有短促推挤、旋转或位移反馈，附近娃娃可产生轻微连带晃动；发生明显位移时需要回写业务坐标。
 - 夹爪移动具备弹簧惯性和明显晃动。
 - 抓取、上升、运输和释放均带有惯性摆动。
 - 物理掉落包含重力、旋转、弹跳和阻尼效果。
@@ -53,7 +57,7 @@
 当前版本重点不是完整商业闭环，而是验证用户对 3D 抓娃娃过程的感知是否成立。设计目标包括：
 
 - 让用户明确看到夹爪、钢索、娃娃和出口之间的关系。
-- 让抓取结果看起来由落点、娃娃大小、概率和运输过程共同决定。
+- 让抓取结果看起来由落点质量、娃娃大小/重量/滑度、夹持稳定度、机器轻微波动和运输过程共同决定。
 - 让失败过程可解释，包括没夹中、上升掉落、运输掉落。
 - 保持玩法参数集中配置，便于快速调参。
 
@@ -88,11 +92,29 @@ const PLAY_COST = 3;
 const PRIZE_COUNT = 72;
 const PRIZE_STACK_LAYERS = 3;
 const MOVE_STEP = 2;
-const GAME_CONFIG = {
-  catchProbability: 0.82,
-  liftDropProbability: 0.12,
-  carryDropProbability: 0.45,
-  carryDistanceDropFactor: 0.32,
+const PROBABILITY_CONFIG = {
+  machineStrength: 0.42,
+  machineVariance: 0.045,
+  minCatchChance: 0.02,
+  maxCatchChance: 0.96,
+  aimCurve: 1.65,
+  lift: {
+    baseDrop: 0.06,
+    maxDrop: 0.62,
+  },
+  carry: {
+    baseDrop: 0.08,
+    distanceWeight: 0.32,
+    maxDrop: 0.78,
+  },
+};
+
+const REWARD_CONFIG = {
+  baseTryTickets: 1,
+  baseDropTickets: 3,
+  aimTicketBonus: 4,
+  gripTicketBonus: 6,
+  distanceTicketBonus: 4,
 };
 ```
 
@@ -102,18 +124,21 @@ const GAME_CONFIG = {
 - `PRIZE_COUNT`：娃娃池数量。
 - `PRIZE_STACK_LAYERS`：娃娃视觉堆叠层数。
 - `MOVE_STEP`：每次方向输入移动夹爪的 board 坐标步长。
-- `catchProbability`：夹爪闭合点覆盖娃娃后的基础抓住概率。
-- `liftDropProbability`：夹起后上升到最高点阶段的掉落概率。
-- `carryDropProbability`：从最高点移动到出口阶段的基础掉落概率。
-- `carryDistanceDropFactor`：距离系数，夹起位置离出口越远，运输掉落概率越高。
+- `PROBABILITY_CONFIG.machineStrength`：机器基础夹持力度。
+- `machineVariance`：每局轻微机械波动范围。
+- `minCatchChance` / `maxCatchChance`：覆盖娃娃后的抓住概率下限和上限。
+- `aimCurve`：落点质量曲线，数值越高越强调正中目标。
+- `lift`：上升阶段掉落配置，受夹持稳定度、滑度、层级和落点质量影响。
+- `carry`：运输阶段掉落配置，受运输距离、夹持稳定度、重量、摆动和落点质量影响。
+- `REWARD_CONFIG`：未夹住、上升掉落、运输掉落和成功抓取后的奖券反馈配置。
 
-实际运输掉落概率：
+核心判定流程：
 
 ```text
-carryDropProbability + distanceFactor * carryDistanceDropFactor
+aimQuality -> gripStability -> catchChance -> liftDropChance -> carryDropChance -> reward
 ```
 
-其中 `distanceFactor` 是夹起位置到出口距离在可玩区域对角线上的归一化比例，最终概率会限制在 `0` 到 `1`。
+其中 `aimQuality` 由夹爪闭合点和目标娃娃中心距离计算，`gripStability` 在整局中复用，避免上升和运输阶段像互不相关的独立抽奖。
 
 ### 3.5 可抓区域设计
 
@@ -139,10 +164,14 @@ Three.js 场景通过 `src/assets/machine-definitions.js` 中的 `boardMapping` 
 
 ### 3.6 娃娃堆叠设计
 
-娃娃使用多层软体堆叠表现。业务层仍使用精确 board 坐标判断最近娃娃和抓取结果，视觉层根据 `stackLayer`、`compression` 和软体堆叠参数计算高度与压缩形变。
+娃娃使用多层软体堆叠表现。业务层仍使用精确 board 坐标判断最近娃娃和抓取结果，视觉层根据 `stackLayer`、`pileHeight`、`supportIds`、`restingTilt`、`compression` 和软体堆叠参数计算高度、支撑关系与压缩形变。
 
 - 多层堆叠由 `PRIZE_STACK_LAYERS` 控制。
 - 娃娃允许一定重叠和压缩，避免刚体式完全分离。
+- 上层娃娃不应只是固定高度平铺，而应记录支撑点并向下沉降，优先靠近下层娃娃形成的支撑区域，减少悬浮感。
+- 娃娃视觉层需要保留清晰实体边界。当前 Three.js 适配层通过暗色轮廓、接触阴影、较小横向压缩膨胀和略高层间距，减少多个软体娃娃看起来融合成一个物体的问题。
+- 娃娃视觉尺寸可以通过资源层参数单独缩放，和核心抓取判定尺寸解耦，便于让夹爪视觉上完整包裹娃娃，同时保持概率与业务规则稳定。
+- `supportIds`、`pileHeight` 和 `restingTilt` 是引擎无关的堆叠元数据，可作为后续接入 Rapier、cannon-es、Unity Physics 或其他真实物理引擎时的初始摆放、回退方案或服务端校验数据。
 - 中途掉落后会回写最终 board 坐标、层级和压缩状态，保持业务位置和视觉位置一致。
 
 ## 4. 技术架构
@@ -236,20 +265,39 @@ const PLAY_COST = 3;
 const PRIZE_COUNT = 72;
 const PRIZE_STACK_LAYERS = 3;
 const MOVE_STEP = 2;
-const GAME_CONFIG = {
-  catchProbability: 0.82,
-  liftDropProbability: 0.12,
-  carryDropProbability: 0.45,
-  carryDistanceDropFactor: 0.32,
+const PROBABILITY_CONFIG = {
+  machineStrength: 0.42,
+  machineVariance: 0.045,
+  minCatchChance: 0.02,
+  maxCatchChance: 0.96,
+  aimCurve: 1.65,
+  lift: {
+    baseDrop: 0.06,
+    maxDrop: 0.62,
+  },
+  carry: {
+    baseDrop: 0.08,
+    distanceWeight: 0.32,
+    maxDrop: 0.78,
+  },
+};
+
+const REWARD_CONFIG = {
+  baseTryTickets: 1,
+  baseDropTickets: 3,
+  aimTicketBonus: 4,
+  gripTicketBonus: 6,
+  distanceTicketBonus: 4,
 };
 ```
 
 常见调参建议：
 
-- 想更容易抓中：提高 `catchProbability`。
-- 想上升阶段更容易掉：提高 `liftDropProbability`。
-- 想运输阶段更容易掉：提高 `carryDropProbability`。
-- 想让远距离运输明显更危险：提高 `carryDistanceDropFactor`。
+- 想整体更容易夹住：提高 `machineStrength` 或 `maxCatchChance`。
+- 想更强调正中落点：提高 `aimCurve`。
+- 想上升阶段更容易掉：提高 `lift.baseDrop`、`lift.maxDrop` 或 `lift.stabilityWeight`。
+- 想运输阶段更容易掉：提高 `carry.baseDrop`、`carry.distanceWeight` 或 `carry.stabilityWeight`。
+- 想让奖励反馈更明显：提高 `REWARD_CONFIG` 中的奖券奖励参数。
 - 想增加娃娃数量：提高 `PRIZE_COUNT`。
 
 ## 6. 部署说明
@@ -595,7 +643,33 @@ docker compose up -d --build
 docker compose down
 ```
 
-### 6.4 部署注意事项
+### 6.4 Electron PC 快速打包
+
+项目已提供 Electron 快速 PC 包装入口：
+
+```text
+electron/main.cjs
+package.json
+docs/electron-pc-packaging.md
+```
+
+常用命令：
+
+```powershell
+npm install
+npm run electron:dev
+npm run pack:win
+```
+
+`npm run pack:win` 会生成免安装 Windows 目录包：
+
+```text
+dist/win-unpacked/Claw Arena Demo.exe
+```
+
+当前 PC 快速包仍沿用 `index.html` 中的 Three.js CDN import map，因此运行环境需要能访问 `https://unpkg.com`。正式 Steam/PC 发布前建议将 Three.js 依赖本地化，并补充应用图标、代码签名、窗口状态保存、退出确认和本地存档。
+
+### 6.5 部署注意事项
 
 - 当前 Three.js 从 CDN 加载，部署环境需要允许访问 `https://unpkg.com`。
 - 如果生产环境网络无法访问 CDN，应将 Three.js 和 addons 下载到本地，并更新 `index.html` 中的 import map。

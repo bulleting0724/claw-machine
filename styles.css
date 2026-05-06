@@ -147,6 +147,16 @@ h1 {
   font-size: 17px;
 }
 
+.wallet {
+  flex-wrap: wrap;
+}
+
+.wallet small {
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 800;
+}
+
 select {
   min-height: 28px;
   border-radius: 6px;
