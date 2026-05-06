@@ -3,20 +3,28 @@ import { SceneAdapter } from "./scene-adapter.js";
 import { prizeTypes } from "./assets/prize-definitions.js";
 import {
   EXIT_BOARD_POSITION,
-  GAME_CONFIG,
   MOVE_STEP,
   PLAY_AREA,
   PLAY_COST,
+  PROBABILITY_CONFIG,
   PRIZE_COUNT,
   PRIZE_STACK_LAYERS,
+  REWARD_CONFIG,
 } from "./core/game-config.js";
+import {
+  completeRoundContext,
+  createInitialMachineState,
+  createRoundContext,
+  resolveCarryDrop,
+  resolveLiftDrop,
+  updateMachineStateAfterRound,
+} from "./core/probability-model.js";
 import {
   clamp,
   createPrizePool,
-  getBoardDistance,
   getNearestAvailablePrize,
-  getPrizeDistance,
 } from "./core/prize-rules.js";
+import { calculateRoundReward } from "./core/reward-rules.js";
 
 const prizes = createPrizePool({
   count: PRIZE_COUNT,
@@ -31,6 +39,10 @@ const state = {
   claw: { x: 50, y: 38 },
   busy: false,
   language: localStorage.getItem("claw-demo-language") || "zh-CN",
+  tickets: 0,
+  collection: new Set(),
+  machineState: createInitialMachineState(),
+  status: { key: "status.ready", params: {} },
 };
 
 const translator = createTranslator(state.language);
@@ -39,6 +51,7 @@ const nodes = {
   languageSelect: document.querySelector("#languageSelect"),
   balanceValue: document.querySelector("#balanceValue"),
   rechargeButton: document.querySelector("#rechargeButton"),
+  ticketValue: document.querySelector("#ticketValue"),
   roundStatus: document.querySelector("#roundStatus"),
   selectedPrice: document.querySelector("#selectedPrice"),
   prizeList: document.querySelector("#prizeList"),
@@ -145,13 +158,16 @@ function renderPrizes() {
 function syncText() {
   document.documentElement.lang = state.language;
   document.querySelectorAll("[data-i18n]").forEach((node) => {
+    if (node === nodes.roundStatus) return;
     node.textContent = translator.t(node.dataset.i18n);
   });
+  renderStatus();
 }
 
 function syncState() {
   const target = state.coinInserted ? getNearestAvailablePrize(prizes, state.claw) : null;
   nodes.balanceValue.textContent = state.balance;
+  if (nodes.ticketValue) nodes.ticketValue.textContent = state.tickets;
   nodes.selectedPrice.textContent = `${PLAY_COST} ${translator.t("wallet.coins")}`;
   nodes.grabButton.disabled = !state.coinInserted || state.busy || !hasAvailablePrize();
   nodes.coinButton.disabled = state.busy || state.coinInserted || !hasAvailablePrize();
@@ -212,46 +228,64 @@ async function grab() {
   setStatus("status.grabbing");
   syncState();
 
+  let roundContext = null;
+
   const result = await scene.playGrab({
     pickPrize: (dropPosition) => {
       const target = getNearestAvailablePrize(prizes, dropPosition);
-      if (!target) return null;
-      const isCovered = getPrizeDistance(dropPosition, target) <= target.catchRadius;
-      const isCaught = Math.random() <= GAME_CONFIG.catchProbability;
-      return isCovered && isCaught ? target.id : null;
+      roundContext = createRoundContext({
+        targetPrize: target,
+        prizes,
+        closePosition: dropPosition,
+        playArea: PLAY_AREA,
+        exitPosition: EXIT_BOARD_POSITION,
+        config: PROBABILITY_CONFIG,
+        machineState: state.machineState,
+      });
+      return roundContext.caught ? target.id : null;
     },
-    shouldDropOnLift: () => Math.random() <= GAME_CONFIG.liftDropProbability,
-    shouldDropPrize: ({ closePosition }) => {
-      const distance = getBoardDistanceToExit(closePosition);
-      const maxDistance = Math.hypot(PLAY_AREA.maxX - PLAY_AREA.minX, PLAY_AREA.maxY - PLAY_AREA.minY);
-      const distanceFactor = clamp(distance / maxDistance, 0, 1);
-      const probability = clamp(
-        GAME_CONFIG.carryDropProbability + distanceFactor * GAME_CONFIG.carryDistanceDropFactor,
-        0,
-        1,
-      );
-      return Math.random() <= probability;
+    shouldDropOnLift: () => resolveLiftDrop(roundContext),
+    shouldDropPrize: () => {
+      return resolveCarryDrop(roundContext, {
+        swayMagnitude: PROBABILITY_CONFIG.carry.defaultSwayMagnitude,
+      });
     },
+    getMissImpact: () => roundContext?.missImpact ?? null,
   });
 
+  const outcome = getOutcome(result);
+  completeRoundContext(roundContext, outcome);
+  const target = result.prizeId ? prizes.find((prize) => prize.id === result.prizeId) : roundContext?.targetPrize;
+  const reward = calculateRoundReward({
+    outcome,
+    context: roundContext,
+    prize: target,
+    collection: state.collection,
+    config: REWARD_CONFIG,
+  });
+  state.tickets += reward.tickets;
+  state.machineState = updateMachineStateAfterRound(state.machineState, outcome, PROBABILITY_CONFIG);
+
   if (result.success) {
-    const target = prizes.find((prize) => prize.id === result.prizeId);
-    target.caught = true;
-    setStatus("status.win");
-  } else if (result.dropped) {
-    const target = prizes.find((prize) => prize.id === result.prizeId);
-    if (target && result.dropPosition) {
-      target.position = {
-        x: clamp(result.dropPosition.x, PLAY_AREA.minX, PLAY_AREA.maxX),
-        y: clamp(result.dropPosition.y, PLAY_AREA.minY, PLAY_AREA.maxY),
-      };
-      target.stackLayer = result.dropPosition.stackLayer ?? 0;
-      target.compression = result.dropPosition.compression ?? 0.05;
-      scene.updatePrizePosition(target.id, target);
+    if (target) target.caught = true;
+    if (target && reward.prizeAdded) {
+      state.collection.add(target.kind);
     }
-    setStatus("status.drop");
+    setStatus(reward.feedbackKey, {
+      prize: target ? translator.t(target.nameKey) : "",
+      tickets: reward.tickets,
+    });
+  } else if (result.dropped) {
+    if (target && result.dropPosition) {
+      syncPrizeBoardState(target, result.dropPosition);
+    }
+    setStatus(reward.feedbackKey, { tickets: reward.tickets });
   } else {
-    setStatus("status.miss");
+    (result.missImpactPositions ?? []).forEach(({ prizeId, position }) => {
+      const impactedPrize = prizes.find((prize) => prize.id === prizeId);
+      if (impactedPrize) syncPrizeBoardState(impactedPrize, position);
+    });
+    setStatus(reward.feedbackKey, { tickets: reward.tickets });
   }
 
   state.coinInserted = false;
@@ -260,15 +294,37 @@ async function grab() {
   syncState();
 }
 
-function getBoardDistanceToExit(position) {
-  return getBoardDistance(position, EXIT_BOARD_POSITION);
-}
-
 function hasAvailablePrize() {
   return prizes.some((prize) => !prize.caught);
 }
 
-function setStatus(key) {
+function getOutcome(result) {
+  if (result.success) return "win";
+  if (result.dropped && result.dropStage === "lift") return "lift_drop";
+  if (result.dropped && result.dropStage === "carry") return "carry_drop";
+  return "miss";
+}
+
+function syncPrizeBoardState(prize, boardState) {
+  prize.position = {
+    x: clamp(boardState.x, PLAY_AREA.minX, PLAY_AREA.maxX),
+    y: clamp(boardState.y, PLAY_AREA.minY, PLAY_AREA.maxY),
+  };
+  prize.stackLayer = boardState.stackLayer ?? prize.stackLayer ?? 0;
+  prize.compression = boardState.compression ?? prize.compression ?? 0;
+  prize.pileHeight = boardState.pileHeight ?? prize.pileHeight ?? prize.stackLayer ?? 0;
+  prize.restingTilt = boardState.restingTilt ?? prize.restingTilt ?? { x: 0, y: 0, z: 0 };
+  prize.floatAmount = boardState.floatAmount ?? prize.floatAmount ?? 0.012;
+  scene.updatePrizePosition(prize.id, prize);
+}
+
+function setStatus(key, params) {
+  state.status = { key, params: params ?? {} };
+  renderStatus();
+}
+
+function renderStatus() {
+  const { key, params } = state.status;
   nodes.roundStatus.dataset.i18n = key;
-  nodes.roundStatus.textContent = translator.t(key);
+  nodes.roundStatus.textContent = translator.t(key, params);
 }

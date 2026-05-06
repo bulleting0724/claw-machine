@@ -15,8 +15,16 @@ export const clawDefinition = {
   dropY: -0.75,
   cableRadiusTop: 0.045,
   cableRadiusBottom: 0.052,
-  openSpread: 0.66,
-  closedSpread: 0.08,
+  carriageWidth: 1.05,
+  carriageHeight: 0.5,
+  carriageDepth: 0.72,
+  openSpread: -0.62,
+  closedSpread: 0.16,
+  heldSpread: 0.08,
+  fingerYawSplay: 0,
+  contactMarkRadius: 0.075,
+  contactMarkOpacity: 0.82,
+  contactPointMaxOffset: 0.26,
 };
 
 export const exitDefinition = {
@@ -33,9 +41,12 @@ export const physicsTuning = {
 };
 
 export const softPileDefinition = {
-  layerHeight: 0.34,
+  layerHeight: 0.36,
   maxCompression: 0.18,
   overlapRatio: 0.68,
+  prizeVisualScale: 0.78,
+  outlineScale: 1.045,
+  contactShadowOpacity: 0.4,
   layerBoardOffsets: [
     { x: 0, y: 0 },
     { x: 2.4, y: -1.8 },
