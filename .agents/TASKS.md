@@ -289,3 +289,19 @@ This file records completed implementation tasks for future agents. Read it befo
 - Platform notes: Skill-only workflow addition; no Web, Android, iOS, PC, gameplay, rendering, or deployment behavior changed.
 - Validation: Verified the skill file exists and follows the existing project skill frontmatter style.
 - Follow-ups: None.
+
+## 2026-05-09 - Product Name Cleanup
+
+- Request: Rename the page and product so the old prototype wording no longer appears.
+- Changes: Updated browser title, fallback heading copy, PWA manifest name, npm package metadata, Electron product metadata, language-storage key, user-facing Chinese/English subtitle, deployment docs, publishing docs, README, product documentation, and project skill wording to use `Claw Arena` / `抓娃娃竞技场` branding.
+- Platform notes: Naming-only change across Web/PWA, Android/iOS publishing docs, and PC/Electron package metadata. Gameplay, reward logic, rendering, assets, and physics-like behavior are unchanged.
+- Validation: Ran `node --check` for `src/app.js` and `src/i18n.js`; parsed `package.json`, `package-lock.json`, and `manifest.webmanifest`; verified the old prototype naming is gone from non-hidden product, page, and documentation files.
+- Follow-ups: If the physical repository folder is renamed later, update any external shortcuts, shell history, or deployment scripts that reference the current local path.
+
+## 2026-05-09 - Direction Button Hold Movement
+
+- Request: Make direction buttons support long-press continuous claw movement.
+- Changes: Updated `src/app.js` so direction buttons use pointer input: pressing moves once immediately, then continues moving at a fixed interval until pointer release, cancel, capture loss, page blur, or page backgrounding. Updated `styles.css` with touch-safe direction-pad handling and pressed feedback. Updated `PRODUCT.md` to document click and long-press movement behavior.
+- Platform notes: Pointer Events cover mouse, touch, and stylus on Web, Android, iOS, and PC/Electron while keeping keyboard direction movement unchanged. The change stays in the Web input/platform layer and reuses core `MOVE_STEP` and `PLAY_AREA` rules.
+- Validation: Ran `node --check` for `src/app.js` and `src/i18n.js`; verified the local static server returns 200 for `src/app.js`.
+- Follow-ups: Refresh the browser and test on a phone-sized viewport to tune hold interval if the claw feels too fast or too slow.

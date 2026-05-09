@@ -6,7 +6,7 @@ export const languages = [
 export const messages = {
   "zh-CN": {
     "game.title": "抓娃娃竞技场",
-    "game.subtitle": "真实 3D 体验 Demo",
+    "game.subtitle": "真实 3D 抓取体验",
     "settings.language": "语言",
     "wallet.balance": "余额",
     "wallet.coins": "币",
@@ -72,7 +72,7 @@ export const messages = {
   },
   "en-US": {
     "game.title": "Claw Arena",
-    "game.subtitle": "Realistic 3D Experience Demo",
+    "game.subtitle": "Realistic 3D Claw Experience",
     "settings.language": "Language",
     "wallet.balance": "Balance",
     "wallet.coins": "coins",

@@ -4,7 +4,7 @@
 
 ## 1. 目标
 
-本文档用于指导 Claw Arena 3D Demo 后续发布到 Steam。当前项目是 Three.js 静态 Web Demo，上架 Steam 前需要先封装成 Windows、macOS 或 Linux 可执行客户端，例如 Electron、Tauri、Unity WebView 壳，或未来直接迁移到 Unity/Babylon/其他引擎客户端。
+本文档用于指导 Claw Arena 3D 后续发布到 Steam。当前项目是 Three.js 静态 Web app，上架 Steam 前需要先封装成 Windows、macOS 或 Linux 可执行客户端，例如 Electron、Tauri、Unity WebView 壳，或未来直接迁移到 Unity/Babylon/其他引擎客户端。
 
 ## 2. 费用与分成
 
@@ -43,7 +43,7 @@
 
 ### 3.3 合规与内容
 
-抓娃娃玩法容易被平台关注概率、付费、奖品和抽取机制。当前 Demo 只是本地模拟，没有真实支付、真实奖品和服务器库存。如果后续加入商业闭环，需要额外准备：
+抓娃娃玩法容易被平台关注概率、付费、奖品和抽取机制。当前 只是本地模拟，没有真实支付、真实奖品和服务器库存。如果后续加入商业闭环，需要额外准备：
 
 - 概率说明和用户可理解的规则展示。
 - 虚拟币、内购、掉落概率、奖品价值说明。
@@ -108,5 +108,5 @@
 - 当前项目依赖 CDN，必须在 Steam 包体中改为本地依赖。
 - WebGL 在不同 WebView 或 GPU 驱动上表现不一致，需要覆盖 Windows 主流设备测试。
 - 如果未来接入真实付费和奖品，抓取概率和掉落概率可能触发更严格的平台与地区法规要求。
-- Steam 上架需要商店素材质量，不能只提交开发 Demo 截图。
+- Steam 上架需要商店素材质量，不能只提交开发 截图。
 

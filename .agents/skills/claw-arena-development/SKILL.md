@@ -1,6 +1,6 @@
 ---
 name: claw-arena-development
-description: Maintain and extend the Claw Arena 3D demo. Use when updating gameplay, Three.js rendering, asset/resource definitions, physics-like animation, platform adaptation, deployment, documentation, or task tracking in this project; especially when changes must preserve PRODUCT.md design intent, update .agents/TASKS.md, support Web/Android/iOS/PC considerations, separate core logic from assets and platform-specific code, and keep future physics-engine replacement feasible.
+description: Maintain and extend the Claw Arena 3D app. Use when updating gameplay, Three.js rendering, asset/resource definitions, physics-like animation, platform adaptation, deployment, documentation, or task tracking in this project; especially when changes must preserve PRODUCT.md design intent, update .agents/TASKS.md, support Web/Android/iOS/PC considerations, separate core logic from assets and platform-specific code, and keep future physics-engine replacement feasible.
 ---
 
 # Claw Arena Development

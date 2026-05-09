@@ -1,8 +1,8 @@
 {
-  "name": "claw-arena-demo",
+  "name": "claw-arena",
   "version": "1.0.0",
-  "description": "Claw Arena 3D demo packaged for web and PC.",
-  "author": "Claw Arena Demo",
+  "description": "Claw Arena 3D packaged for web and PC.",
+  "author": "Claw Arena",
   "type": "module",
   "main": "electron/main.cjs",
   "private": true,
@@ -14,8 +14,8 @@
     "dist:win": "electron-builder --win"
   },
   "build": {
-    "appId": "com.clawarena.demo",
-    "productName": "Claw Arena Demo",
+    "appId": "com.clawarena.app",
+    "productName": "Claw Arena",
     "directories": {
       "output": "dist"
     },

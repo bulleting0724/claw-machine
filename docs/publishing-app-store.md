@@ -4,7 +4,7 @@
 
 ## 1. 目标
 
-本文档用于指导 Claw Arena 3D Demo 后续发布到 Apple App Store。当前项目是 Three.js 静态 Web Demo，上架 iOS 前需要打包为 iOS App，推荐路线是 Capacitor、原生 WKWebView 壳，或后续迁移到 Unity iOS 构建。
+本文档用于指导 Claw Arena 3D 后续发布到 Apple App Store。当前项目是 Three.js 静态 Web app，上架 iOS 前需要打包为 iOS App，推荐路线是 Capacitor、原生 WKWebView 壳，或后续迁移到 Unity iOS 构建。
 
 ## 2. 费用与分成
 
@@ -48,7 +48,7 @@ iOS 上架需要 Xcode 归档并上传：
 - 隐私清单和权限说明，如适用。
 - 通过 Xcode Organizer 或 Transporter 上传。
 
-Claw Arena 当前是 Web Demo，建议路线：
+Claw Arena 当前是 Web app，建议路线：
 
 - 短期：用 Capacitor 或 WKWebView 壳复用 Web 代码。
 - 中期：把触摸输入、安全区、横屏锁定、震动反馈、音频策略封装到 iOS 平台层。
@@ -105,7 +105,7 @@ Claw Arena 当前是 Web Demo，建议路线：
 
 抓娃娃玩法在 iOS 上尤其需要关注随机性、虚拟币和奖品价值：
 
-- 如果只是单机娱乐 Demo，审核重点主要是稳定性、隐私、性能和最低功能完整度。
+- 如果只是单机娱乐，审核重点主要是稳定性、隐私、性能和最低功能完整度。
 - 如果加入付费币或数字道具，通常需要 Apple In-App Purchase。
 - 如果提供真实奖品、现金价值兑换或概率中奖机制，需要额外评估 App Review Guidelines 中关于抽奖、博彩、真钱游戏和付费随机机制的条款。
 - 如果面向儿童，需要额外符合 Kids Category、隐私和广告限制。

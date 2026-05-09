@@ -1,10 +1,10 @@
-# 抓娃娃竞技场 3D Demo 产品文档
+# 抓娃娃竞技场 3D 产品文档
 
 ## 1. 产品概述
 
-抓娃娃竞技场 3D Demo 是一个面向 Web 和移动 Web 的在线抓取交互原型。当前版本使用 Three.js 构建 3D 机器、夹爪、奖品、出口、钢索、相机视角和物理感动画，业务层覆盖余额校验、移动夹爪、抓取判定、运输掉落、出口释放、积分回币、收藏统计和多语言展示。
+抓娃娃竞技场 3D 是一个面向 Web 和移动 Web 的在线抓取交互原型。当前版本使用 Three.js 构建 3D 机器、夹爪、奖品、出口、钢索、相机视角和物理感动画，业务层覆盖余额校验、移动夹爪、抓取判定、运输掉落、出口释放、积分回币、收藏统计和多语言展示。
 
-该 Demo 适合用于验证以下方向：
+该产品适合用于验证以下方向：
 
 - 3D 抓娃娃交互体验
 - 夹爪移动、惯性、晃动和抓取过程表现
@@ -50,7 +50,7 @@
 - 鼠标或触摸拖动画面旋转视角。
 - 鼠标滚轮或双指捏合缩放视角。
 - 页面按钮切换正面视角和顶视视角。
-- 方向按钮控制夹爪移动。
+- 方向按钮支持点击单步移动，也支持鼠标、触摸或触控笔长按连续移动夹爪。
 - 键盘方向键控制夹爪移动。
 - 空格键触发抓取。
 - 支持中英文界面切换。
@@ -273,7 +273,7 @@ http://127.0.0.1:4173/
 
 ### 5.2 操作方式
 
-- 使用方向按钮或键盘方向键移动夹爪。
+- 使用方向按钮点击单步移动夹爪，或长按方向按钮连续移动夹爪；也可以使用键盘方向键移动夹爪。
 - 使用鼠标拖拽或触摸拖动画面调整视角。
 - 使用鼠标滚轮或双指捏合缩放视角。
 - 点击“抓取”或按空格键开始抓取；抓取开始时扣除单局成本。
@@ -365,31 +365,31 @@ src/
 进入项目根目录：
 
 ```bash
-cd claw-arena-demo
+cd <project-dir>
 ```
 
 构建镜像：
 
 ```bash
-docker build -t claw-arena-demo:latest .
+docker build -t claw-arena:latest .
 ```
 
 如果 Docker Hub 访问不稳定，可通过构建参数切换到可访问的 Nginx 基础镜像源：
 
 ```bash
-docker build --build-arg NGINX_IMAGE=nginx:1.27-alpine -t claw-arena-demo:latest .
+docker build --build-arg NGINX_IMAGE=nginx:1.27-alpine -t claw-arena:latest .
 ```
 
 当内部仓库或镜像加速服务已经同步了 Nginx 镜像时，也可以替换为内部地址：
 
 ```bash
-docker build --build-arg NGINX_IMAGE=registry.example.com/library/nginx:1.27-alpine -t claw-arena-demo:latest .
+docker build --build-arg NGINX_IMAGE=registry.example.com/library/nginx:1.27-alpine -t claw-arena:latest .
 ```
 
 启动容器：
 
 ```bash
-docker run --rm -p 8080:80 claw-arena-demo:latest
+docker run --rm -p 8080:80 claw-arena:latest
 ```
 
 访问：
@@ -401,19 +401,19 @@ http://localhost:8080/
 后台运行：
 
 ```bash
-docker run -d --name claw-arena-demo -p 8080:80 claw-arena-demo:latest
+docker run -d --name claw-arena -p 8080:80 claw-arena:latest
 ```
 
 停止容器：
 
 ```bash
-docker stop claw-arena-demo
+docker stop claw-arena
 ```
 
 删除镜像：
 
 ```bash
-docker rmi claw-arena-demo:latest
+docker rmi claw-arena:latest
 ```
 
 #### 6.2.2 Windows 部署
@@ -436,9 +436,9 @@ docker rmi claw-arena-demo:latest
 PowerShell 示例：
 
 ```powershell
-cd D:\git\claw-arena-demo
-docker build -t claw-arena-demo:latest .
-docker run --rm -p 8080:80 claw-arena-demo:latest
+cd D:\git\<project-dir>
+docker build -t claw-arena:latest .
+docker run --rm -p 8080:80 claw-arena:latest
 ```
 
 访问：
@@ -450,7 +450,7 @@ http://localhost:8080/
 后台运行：
 
 ```powershell
-docker run -d --name claw-arena-demo -p 8080:80 claw-arena-demo:latest
+docker run -d --name claw-arena -p 8080:80 claw-arena:latest
 ```
 
 查看运行状态：
@@ -462,13 +462,13 @@ docker ps
 查看日志：
 
 ```powershell
-docker logs claw-arena-demo
+docker logs claw-arena
 ```
 
 停止容器：
 
 ```powershell
-docker stop claw-arena-demo
+docker stop claw-arena
 ```
 
 Windows 常见问题：
@@ -507,14 +507,14 @@ newgrp docker
 进入项目目录并构建：
 
 ```bash
-cd /path/to/claw-arena-demo
-docker build -t claw-arena-demo:latest .
+cd /path/to/<project-dir>
+docker build -t claw-arena:latest .
 ```
 
 启动容器：
 
 ```bash
-docker run -d --name claw-arena-demo -p 8080:80 claw-arena-demo:latest
+docker run -d --name claw-arena -p 8080:80 claw-arena:latest
 ```
 
 访问：
@@ -533,14 +533,14 @@ http://localhost:8080/
 
 ```bash
 docker ps
-docker logs claw-arena-demo
+docker logs claw-arena
 ```
 
 停止和删除容器：
 
 ```bash
-docker stop claw-arena-demo
-docker rm claw-arena-demo
+docker stop claw-arena
+docker rm claw-arena
 ```
 
 Linux 常见问题：
@@ -571,9 +571,9 @@ Linux 常见问题：
 构建和运行：
 
 ```bash
-cd /path/to/claw-arena-demo
-docker build -t claw-arena-demo:latest .
-docker run --rm -p 8080:80 claw-arena-demo:latest
+cd /path/to/<project-dir>
+docker build -t claw-arena:latest .
+docker run --rm -p 8080:80 claw-arena:latest
 ```
 
 访问：
@@ -585,20 +585,20 @@ http://localhost:8080/
 后台运行：
 
 ```bash
-docker run -d --name claw-arena-demo -p 8080:80 claw-arena-demo:latest
+docker run -d --name claw-arena -p 8080:80 claw-arena:latest
 ```
 
 查看状态和日志：
 
 ```bash
 docker ps
-docker logs claw-arena-demo
+docker logs claw-arena
 ```
 
 停止容器：
 
 ```bash
-docker stop claw-arena-demo
+docker stop claw-arena
 ```
 
 macOS 常见问题：
@@ -630,7 +630,7 @@ docker pull nginx:1.27-alpine
 3. 如果有可用的镜像加速器或内部仓库，使用 `NGINX_IMAGE` 构建参数：
 
 ```bash
-docker build --build-arg NGINX_IMAGE=registry.example.com/library/nginx:1.27-alpine -t claw-arena-demo:1.0 .
+docker build --build-arg NGINX_IMAGE=registry.example.com/library/nginx:1.27-alpine -t claw-arena:1.0 .
 ```
 
 4. 如果目标机器不能联网，可在可联网机器上导出基础镜像：
@@ -644,7 +644,7 @@ docker save nginx:1.27-alpine -o nginx-1.27-alpine.tar
 
 ```bash
 docker load -i nginx-1.27-alpine.tar
-docker build -t claw-arena-demo:1.0 .
+docker build -t claw-arena:1.0 .
 ```
 
 ### 6.3 Docker Compose 示例
@@ -653,8 +653,8 @@ docker build -t claw-arena-demo:1.0 .
 
 ```yaml
 services:
-  claw-arena-demo:
-    image: claw-arena-demo:latest
+  claw-arena:
+    image: claw-arena:latest
     build:
       context: .
     ports:
@@ -695,7 +695,7 @@ npm run pack:win
 `npm run pack:win` 会生成免安装 Windows 目录包：
 
 ```text
-dist/win-unpacked/Claw Arena Demo.exe
+dist/win-unpacked/Claw Arena.exe
 ```
 
 当前 PC 快速包仍沿用 `index.html` 中的 Three.js CDN import map，因此运行环境需要能访问 `https://unpkg.com`。正式 Steam/PC 发布前建议将 Three.js 依赖本地化，并补充应用图标、代码签名、窗口状态保存、退出确认和本地存档。
@@ -704,12 +704,13 @@ dist/win-unpacked/Claw Arena Demo.exe
 
 - 当前 Three.js 从 CDN 加载，部署环境需要允许访问 `https://unpkg.com`。
 - 如果生产环境网络无法访问 CDN，应将 Three.js 和 addons 下载到本地，并更新 `index.html` 中的 import map。
-- 该 Demo 不包含服务端账户、支付、库存持久化和真实订单逻辑。
+- 当前版本不包含服务端账户、支付、库存持久化和真实订单逻辑。
 - 当前余额、抓取结果、积分和收藏状态只存在浏览器运行时内存中，刷新页面会重置。
 
 ## 7. 移动端交互说明
 
 - 方向按钮和其他高频点击控件不应触发移动浏览器的双击页面缩放。
+- 方向按钮长按时应保持在游戏控制层内持续移动夹爪，松开、取消触摸、页面失焦或切到后台时必须立即停止。
 - 控制按钮使用 `touch-action: manipulation`，让连续点击保持在游戏控制层。
 - Three.js 画布继续保留自己的触摸处理，用于拖拽旋转视角和双指缩放 3D 相机。
 

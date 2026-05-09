@@ -1,6 +1,6 @@
 {
-  "name": "Claw Arena Demo",
-  "short_name": "Claw Demo",
+  "name": "Claw Arena",
+  "short_name": "Claw Arena",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#10131a",

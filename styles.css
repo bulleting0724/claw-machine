@@ -559,6 +559,7 @@ select {
     ". up ."
     "left down right";
   gap: 8px;
+  touch-action: none;
 }
 
 .direction-pad button {
@@ -567,6 +568,18 @@ select {
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid var(--line);
   font-weight: 900;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    transform 140ms ease;
+}
+
+.direction-pad button.is-pressing {
+  background: rgba(56, 214, 255, 0.24);
+  border-color: rgba(56, 214, 255, 0.72);
+  transform: translateY(1px) scale(0.98);
 }
 
 .direction-pad [data-move="up"] {

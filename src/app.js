@@ -34,15 +34,26 @@ const prizes = createPrizePool({
   stackLayers: PRIZE_STACK_LAYERS,
 });
 
+const HOLD_MOVE_START_DELAY = 170;
+const HOLD_MOVE_INTERVAL = 85;
+
 const state = {
   balance: 30,
   claw: { x: 50, y: 38 },
   busy: false,
-  language: localStorage.getItem("claw-demo-language") || "zh-CN",
+  language: localStorage.getItem("claw-arena-language") || "zh-CN",
   points: 0,
   collection: new Map(),
   machineState: createInitialMachineState(),
   status: { key: "status.ready", params: {} },
+};
+
+const heldMove = {
+  button: null,
+  direction: null,
+  pointerId: null,
+  delayId: null,
+  intervalId: null,
 };
 
 const translator = createTranslator(state.language);
@@ -93,7 +104,7 @@ function init() {
 function bindEvents() {
   nodes.languageSelect.addEventListener("change", (event) => {
     state.language = event.target.value;
-    localStorage.setItem("claw-demo-language", state.language);
+    localStorage.setItem("claw-arena-language", state.language);
     translator.setLanguage(state.language);
     syncText();
     renderCollectionSummary();
@@ -114,7 +125,7 @@ function bindEvents() {
   });
 
   document.querySelectorAll("[data-move]").forEach((button) => {
-    button.addEventListener("click", () => moveClaw(button.dataset.move));
+    bindMoveButton(button);
   });
 
   document.querySelectorAll("[data-camera]").forEach((button) => {
@@ -141,6 +152,73 @@ function bindEvents() {
     else if (action === "close") closeAllModals();
     else moveClaw(action);
   });
+
+  window.addEventListener("blur", () => stopHeldMove());
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopHeldMove();
+  });
+}
+
+function bindMoveButton(button) {
+  button.addEventListener("pointerdown", (event) => startHeldMove(event, button));
+  button.addEventListener("pointerup", stopHeldMove);
+  button.addEventListener("pointercancel", stopHeldMove);
+  button.addEventListener("lostpointercapture", stopHeldMove);
+  button.addEventListener("click", (event) => {
+    if (event.detail === 0) moveClaw(button.dataset.move);
+  });
+  button.addEventListener("contextmenu", (event) => event.preventDefault());
+}
+
+function startHeldMove(event, button) {
+  if (event.button !== undefined && event.button !== 0) return;
+
+  event.preventDefault();
+  stopHeldMove();
+
+  const direction = button.dataset.move;
+  button.setPointerCapture?.(event.pointerId);
+  button.classList.add("is-pressing");
+
+  heldMove.button = button;
+  heldMove.direction = direction;
+  heldMove.pointerId = event.pointerId;
+
+  if (!moveClaw(direction)) {
+    stopHeldMove();
+    return;
+  }
+
+  heldMove.delayId = window.setTimeout(() => {
+    heldMove.delayId = null;
+    heldMove.intervalId = window.setInterval(() => {
+      if (!heldMove.direction || !moveClaw(heldMove.direction)) {
+        stopHeldMove();
+      }
+    }, HOLD_MOVE_INTERVAL);
+  }, HOLD_MOVE_START_DELAY);
+}
+
+function stopHeldMove(event) {
+  if (event && heldMove.pointerId !== null && event.pointerId !== heldMove.pointerId) return;
+
+  if (event) event.preventDefault();
+  if (heldMove.delayId) window.clearTimeout(heldMove.delayId);
+  if (heldMove.intervalId) window.clearInterval(heldMove.intervalId);
+  heldMove.button?.classList.remove("is-pressing");
+  if (
+    heldMove.button &&
+    heldMove.pointerId !== null &&
+    heldMove.button.hasPointerCapture?.(heldMove.pointerId)
+  ) {
+    heldMove.button.releasePointerCapture?.(heldMove.pointerId);
+  }
+
+  heldMove.button = null;
+  heldMove.direction = null;
+  heldMove.pointerId = null;
+  heldMove.delayId = null;
+  heldMove.intervalId = null;
 }
 
 function renderLanguageOptions() {
@@ -239,12 +317,12 @@ function recharge(amount) {
 
 function moveClaw(direction) {
   if (state.busy) {
-    return;
+    return false;
   }
 
   if (!hasAvailablePrize()) {
     setStatus("status.empty");
-    return;
+    return false;
   }
 
   const next = { ...state.claw };
@@ -260,6 +338,7 @@ function moveClaw(direction) {
 
   setStatus("status.moving");
   syncState();
+  return true;
 }
 
 async function grab() {

@@ -4,7 +4,7 @@
 
 ## 目标
 
-本文档说明如何将当前 Claw Arena 静态 Three.js Demo 快速打包为 PC 桌面应用。当前方案使用 Electron 直接打开项目根目录的 `index.html`，适合快速验证 Windows/macOS/Linux 桌面运行效果。
+本文档说明如何将当前 Claw Arena 静态 Three.js app 快速打包为 PC 桌面应用。当前方案使用 Electron 直接打开项目根目录的 `index.html`，适合快速验证 Windows/macOS/Linux 桌面运行效果。
 
 ## 当前结构
 
@@ -59,7 +59,7 @@ dist/win-unpacked/
 直接运行：
 
 ```text
-dist/win-unpacked/Claw Arena Demo.exe
+dist/win-unpacked/Claw Arena.exe
 ```
 
 生成 NSIS 安装包：

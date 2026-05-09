@@ -4,7 +4,7 @@
 
 ## 1. 目标
 
-本文档用于指导 Claw Arena 3D Demo 后续发布到 Google Play。当前项目是 Three.js 静态 Web Demo，上架 Android 前需要打包为 Android App，推荐路线是 Capacitor、Cordova、原生 Android WebView，或后续迁移到 Unity Android 构建。
+本文档用于指导 Claw Arena 3D 后续发布到 Google Play。当前项目是 Three.js 静态 Web app，上架 Android 前需要打包为 Android App，推荐路线是 Capacitor、Cordova、原生 Android WebView，或后续迁移到 Unity Android 构建。
 
 ## 2. 费用与分成
 
@@ -44,7 +44,7 @@ Google Play 当前主流程使用 Android App Bundle：
 - 建议开启 Play App Signing。
 - 目标 SDK 版本必须满足 Google Play 当前政策要求。
 
-Claw Arena 当前是 Web Demo，建议路线：
+Claw Arena 当前是 Web app，建议路线：
 
 - 短期：用 Capacitor 包装 Web 代码，复用 `src/core`、`src/assets` 和 Three.js 渲染。
 - 中期：把输入、震动、屏幕方向、沉浸式状态栏放到 Android 平台层。
@@ -115,7 +115,7 @@ Google Play 对新开发者账号、尤其个人账号，可能要求更严格�
 
 ## 7. 合规重点
 
-- 如果只是单机 Demo，合规压力较小，但仍需要隐私政策。
+- 如果只是单机，合规压力较小，但仍需要隐私政策。
 - 如果加入虚拟币、付费抓取、抽奖、真实奖品兑换，需要评估 Google Play 的 Payments、Gambling、Real-money Games 和随机奖励政策。
 - 如果面向儿童或可能吸引儿童，需要遵守 Families Policy 和更严格的数据收集限制。
 - 概率参数如 `catchProbability`、`liftDropProbability`、`carryDropProbability` 如用于商业化，需要考虑展示和审计。
