@@ -1,6 +1,7 @@
 import { createTranslator, languages } from "./i18n.js";
 import { SceneAdapter } from "./scene-adapter.js";
 import { prizeTypes } from "./assets/prize-definitions.js";
+import { collectionGoals } from "./core/collection-goals.js";
 import {
   EXIT_BOARD_POSITION,
   MOVE_STEP,
@@ -24,7 +25,7 @@ import {
   createPrizePool,
   getNearestAvailablePrize,
 } from "./core/prize-rules.js";
-import { calculateRoundReward } from "./core/reward-rules.js";
+import { calculateRoundReward, getCollectionGoalProgress } from "./core/reward-rules.js";
 
 const prizes = createPrizePool({
   count: PRIZE_COUNT,
@@ -35,12 +36,11 @@ const prizes = createPrizePool({
 
 const state = {
   balance: 30,
-  coinInserted: false,
   claw: { x: 50, y: 38 },
   busy: false,
   language: localStorage.getItem("claw-demo-language") || "zh-CN",
-  tickets: 0,
-  collection: new Set(),
+  points: 0,
+  collection: new Map(),
   machineState: createInitialMachineState(),
   status: { key: "status.ready", params: {} },
 };
@@ -51,12 +51,20 @@ const nodes = {
   languageSelect: document.querySelector("#languageSelect"),
   balanceValue: document.querySelector("#balanceValue"),
   rechargeButton: document.querySelector("#rechargeButton"),
-  ticketValue: document.querySelector("#ticketValue"),
+  pointsValue: document.querySelector("#pointsValue"),
   roundStatus: document.querySelector("#roundStatus"),
   selectedPrice: document.querySelector("#selectedPrice"),
-  prizeList: document.querySelector("#prizeList"),
-  prizeTemplate: document.querySelector("#prizeTemplate"),
-  coinButton: document.querySelector("#coinButton"),
+  collectionSummary: document.querySelector("#collectionSummary"),
+  collectionButton: document.querySelector("#collectionButton"),
+  collectionModal: document.querySelector("#collectionModal"),
+  collectionList: document.querySelector("#collectionList"),
+  collectionGoals: document.querySelector("#collectionGoals"),
+  winModal: document.querySelector("#winModal"),
+  winPrizeIcon: document.querySelector("#winPrizeIcon"),
+  winPrizeName: document.querySelector("#winPrizeName"),
+  winPrizeRarity: document.querySelector("#winPrizeRarity"),
+  winGoalProgress: document.querySelector("#winGoalProgress"),
+  winPoints: document.querySelector("#winPoints"),
   grabButton: document.querySelector("#grabButton"),
   sceneRoot: document.querySelector("#sceneRoot"),
   prizeFloor: document.querySelector("#prizeFloor"),
@@ -76,7 +84,7 @@ init();
 function init() {
   scene.mountPrizes(prizes);
   renderLanguageOptions();
-  renderPrizes();
+  renderCollectionSummary();
   bindEvents();
   syncText();
   syncState();
@@ -88,7 +96,7 @@ function bindEvents() {
     localStorage.setItem("claw-demo-language", state.language);
     translator.setLanguage(state.language);
     syncText();
-    renderPrizes();
+    renderCollectionSummary();
     syncState();
   });
 
@@ -98,8 +106,12 @@ function bindEvents() {
     button.addEventListener("click", () => recharge(Number(button.dataset.pack)));
   });
 
-  nodes.coinButton.addEventListener("click", insertCoin);
+  nodes.collectionButton.addEventListener("click", openCollectionModal);
   nodes.grabButton.addEventListener("click", grab);
+
+  document.querySelectorAll("[data-close-modal]").forEach((button) => {
+    button.addEventListener("click", () => closeModal(button.dataset.closeModal));
+  });
 
   document.querySelectorAll("[data-move]").forEach((button) => {
     button.addEventListener("click", () => moveClaw(button.dataset.move));
@@ -120,11 +132,13 @@ function bindEvents() {
       ArrowLeft: "left",
       ArrowRight: "right",
       Space: "grab",
+      Escape: "close",
     };
     const action = keyMap[event.code];
     if (!action) return;
     event.preventDefault();
     if (action === "grab") grab();
+    else if (action === "close") closeAllModals();
     else moveClaw(action);
   });
 }
@@ -140,19 +154,62 @@ function renderLanguageOptions() {
   });
 }
 
-function renderPrizes() {
-  nodes.prizeList.innerHTML = "";
-  prizeTypes.forEach((type) => {
-    const count = prizes.filter((prize) => prize.kind === type.kind && !prize.caught).length;
-    const item = nodes.prizeTemplate.content.firstElementChild.cloneNode(true);
-    item.dataset.prizeKind = type.kind;
-    item.classList.add("inventory");
-    item.querySelector(".prize-emoji").textContent = type.icon;
-    item.querySelector("strong").textContent = translator.t(type.nameKey);
-    item.querySelector("small").textContent = translator.t(type.rarityKey);
-    item.querySelector(".prize-cost").textContent = `x${count}`;
-    nodes.prizeList.append(item);
+function renderCollectionSummary() {
+  nodes.collectionSummary.innerHTML = "";
+  const progress = getCollectionGoalProgress(state.collection, collectionGoals);
+  progress.slice(0, 2).forEach((goal) => {
+    nodes.collectionSummary.append(createGoalCard(goal));
   });
+}
+
+function renderCollectionModal() {
+  nodes.collectionList.innerHTML = "";
+  const caughtTypes = prizeTypes.filter((type) => getCollectionCount(type.kind) > 0);
+  if (caughtTypes.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "collection-empty";
+    empty.textContent = translator.t("collection.empty");
+    nodes.collectionList.append(empty);
+  } else {
+    caughtTypes.forEach((type) => {
+      const card = document.createElement("div");
+      card.className = "collection-card";
+      card.innerHTML = `
+        <span class="collection-icon">${type.icon}</span>
+        <span class="collection-meta">
+          <strong>${translator.t(type.nameKey)}</strong>
+          <small>${translator.t(type.rarityKey)}</small>
+        </span>
+        <span class="collection-count">x${getCollectionCount(type.kind)}</span>
+      `;
+      nodes.collectionList.append(card);
+    });
+  }
+
+  nodes.collectionGoals.innerHTML = "";
+  getCollectionGoalProgress(state.collection, collectionGoals).forEach((goal) => {
+    nodes.collectionGoals.append(createGoalCard(goal));
+  });
+}
+
+function createGoalCard(goal) {
+  const card = document.createElement("div");
+  card.className = "goal-card";
+  const title = translator.t(goal.titleKey);
+  const reward = translator.t(goal.physicalRewardKey);
+  const stateKey = goal.completed ? "collection.goalComplete" : "collection.goalIncomplete";
+  card.innerHTML = `
+    <span class="goal-meta">
+      <strong>${translator.t("collection.goalProgress", {
+        title,
+        current: goal.current,
+        required: goal.required,
+      })}</strong>
+      <small>${translator.t(stateKey, { reward })}</small>
+    </span>
+    <span class="goal-state">${goal.completed ? "✓" : `${goal.current}/${goal.required}`}</span>
+  `;
+  return card;
 }
 
 function syncText() {
@@ -165,41 +222,28 @@ function syncText() {
 }
 
 function syncState() {
-  const target = state.coinInserted ? getNearestAvailablePrize(prizes, state.claw) : null;
+  const target = getNearestAvailablePrize(prizes, state.claw);
   nodes.balanceValue.textContent = state.balance;
-  if (nodes.ticketValue) nodes.ticketValue.textContent = state.tickets;
+  if (nodes.pointsValue) nodes.pointsValue.textContent = state.points;
   nodes.selectedPrice.textContent = `${PLAY_COST} ${translator.t("wallet.coins")}`;
-  nodes.grabButton.disabled = !state.coinInserted || state.busy || !hasAvailablePrize();
-  nodes.coinButton.disabled = state.busy || state.coinInserted || !hasAvailablePrize();
+  nodes.grabButton.disabled = state.busy || !hasAvailablePrize();
   scene.setSelectedPrize(target?.id ?? null);
   scene.setClawPosition(state.claw);
 }
 
 function recharge(amount) {
   state.balance += amount;
-  syncState();
-}
-
-function insertCoin() {
-  if (!hasAvailablePrize()) {
-    setStatus("status.empty");
-    return;
-  }
-
-  if (state.balance < PLAY_COST) {
-    setStatus("status.needCoins");
-    return;
-  }
-
-  state.balance -= PLAY_COST;
-  state.coinInserted = true;
-  setStatus("status.coinInserted");
+  setStatus("status.ready");
   syncState();
 }
 
 function moveClaw(direction) {
-  if (!state.coinInserted || state.busy) {
-    setStatus("status.needCoin");
+  if (state.busy) {
+    return;
+  }
+
+  if (!hasAvailablePrize()) {
+    setStatus("status.empty");
     return;
   }
 
@@ -219,11 +263,20 @@ function moveClaw(direction) {
 }
 
 async function grab() {
-  if (!state.coinInserted || state.busy) {
-    setStatus("status.needCoin");
+  if (state.busy) return;
+
+  if (!hasAvailablePrize()) {
+    setStatus("status.empty");
     return;
   }
 
+  if (state.balance < PLAY_COST) {
+    setStatus("status.needCoins");
+    syncState();
+    return;
+  }
+
+  state.balance -= PLAY_COST;
   state.busy = true;
   setStatus("status.grabbing");
   syncState();
@@ -261,37 +314,94 @@ async function grab() {
     context: roundContext,
     prize: target,
     collection: state.collection,
+    collectionGoals,
     config: REWARD_CONFIG,
   });
-  state.tickets += reward.tickets;
+
+  state.points += reward.points;
+  state.balance += reward.coinDelta;
   state.machineState = updateMachineStateAfterRound(state.machineState, outcome, PROBABILITY_CONFIG);
 
   if (result.success) {
-    if (target) target.caught = true;
-    if (target && reward.prizeAdded) {
-      state.collection.add(target.kind);
+    if (target) {
+      target.caught = true;
+      addPrizeToCollection(target.kind);
     }
     setStatus(reward.feedbackKey, {
       prize: target ? translator.t(target.nameKey) : "",
-      tickets: reward.tickets,
+      points: reward.points,
     });
+    if (target && reward.presentation.mode === "win_modal") {
+      showWinModal(target, reward);
+    }
   } else if (result.dropped) {
     if (target && result.dropPosition) {
       syncPrizeBoardState(target, result.dropPosition);
     }
-    setStatus(reward.feedbackKey, { tickets: reward.tickets });
+    (result.dropImpactPositions ?? []).forEach(({ prizeId, position }) => {
+      const impactedPrize = prizes.find((prize) => prize.id === prizeId);
+      if (impactedPrize) syncPrizeBoardState(impactedPrize, position);
+    });
+    setStatus(reward.feedbackKey, { points: reward.points });
   } else {
     (result.missImpactPositions ?? []).forEach(({ prizeId, position }) => {
       const impactedPrize = prizes.find((prize) => prize.id === prizeId);
       if (impactedPrize) syncPrizeBoardState(impactedPrize, position);
     });
-    setStatus(reward.feedbackKey, { tickets: reward.tickets });
+    setStatus(reward.feedbackKey, { points: reward.points });
   }
 
-  state.coinInserted = false;
   state.busy = false;
-  renderPrizes();
+  renderCollectionSummary();
   syncState();
+}
+
+function showWinModal(prize, reward) {
+  const goal = reward.collectionDelta?.goalProgress ?? null;
+  nodes.winPrizeIcon.textContent = prize.icon;
+  nodes.winPrizeIcon.style.background = `linear-gradient(135deg, ${prize.color}, rgba(255,255,255,0.1))`;
+  nodes.winPrizeName.textContent = translator.t(prize.nameKey);
+  nodes.winPrizeRarity.textContent = translator.t(prize.rarityKey);
+  nodes.winGoalProgress.textContent = goal
+    ? translator.t("collection.goalProgress", {
+      title: translator.t(goal.titleKey),
+      current: goal.current,
+      required: goal.required,
+    })
+    : "";
+  nodes.winPoints.textContent = translator.t(reward.feedbackKey, {
+    prize: translator.t(prize.nameKey),
+    points: reward.points,
+  });
+  openModal("win");
+}
+
+function openCollectionModal() {
+  renderCollectionModal();
+  openModal("collection");
+}
+
+function openModal(name) {
+  const modal = name === "win" ? nodes.winModal : nodes.collectionModal;
+  modal.classList.remove("hidden");
+}
+
+function closeModal(name) {
+  const modal = name === "win" ? nodes.winModal : nodes.collectionModal;
+  modal.classList.add("hidden");
+}
+
+function closeAllModals() {
+  nodes.winModal.classList.add("hidden");
+  nodes.collectionModal.classList.add("hidden");
+}
+
+function addPrizeToCollection(kind) {
+  state.collection.set(kind, getCollectionCount(kind) + 1);
+}
+
+function getCollectionCount(kind) {
+  return state.collection.get(kind) ?? 0;
 }
 
 function hasAvailablePrize() {

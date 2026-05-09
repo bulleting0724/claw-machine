@@ -60,11 +60,26 @@ export const PROBABILITY_CONFIG = {
 };
 
 export const REWARD_CONFIG = {
-  baseTryTickets: 1,
-  baseDropTickets: 3,
-  aimTicketBonus: 4,
-  gripTicketBonus: 6,
-  distanceTicketBonus: 4,
+  playCost: PLAY_COST,
+  points: {
+    noAim: 0,
+    nearMissMinAimQuality: 0.42,
+    nearMissBase: 2,
+    liftBase: 3,
+    carryBase: 4,
+    aimBonus: 4,
+    gripBonus: 6,
+    distanceBonus: 5,
+  },
+  collection: {
+    duplicateMode: "points",
+    showGoalProgressOnWin: true,
+  },
+  economy: {
+    pointsConvertToCoins: true,
+    requireCoinsForRound: true,
+    rechargeWhenBelowCost: true,
+  },
   liftDropProgress: 0.32,
   carryDropProgress: 0.72,
 };

@@ -161,3 +161,131 @@ This file records completed implementation tasks for future agents. Read it befo
 - Platform notes: The support metadata is board-coordinate and engine-neutral, so Web/Android/iOS/PC renderers can share it. A future Rapier, cannon-es, Unity Physics, or server-side physics pass can use these values as initial placement, fallback settling, or validation data.
 - Validation: Ran `node --check` for `src/core/prize-rules.js`, `src/scene-adapter.js`, `src/app.js`, and `src/assets/machine-definitions.js`; generated a sample pool confirming all upper-layer prizes have support IDs and non-integer pile heights; verified a temporary local static server returns 200 for `/`, `src/core/prize-rules.js`, `src/scene-adapter.js`, and `src/assets/machine-definitions.js`.
 - Follow-ups: Refresh the browser and visually tune `supportRadius`, `pileHeight` increment, `layerHeight`, and `restingTilt` if the pile becomes too dense or still appears to float from some camera angles.
+
+## 2026-05-06 - Dropped Prize Impact Feedback
+
+- Request: Add visible feedback when a prize drops during lift/carry and hits or rolls into nearby prizes.
+- Changes: Added drop-impact tuning to `src/assets/machine-definitions.js`; updated `src/scene-adapter.js` so lift/carry drops trigger nearby-prize push, rebound, rotation, compression, and board-position return data after landing; updated `src/app.js` to sync impacted prize positions back into gameplay state; updated `PRODUCT.md` with the drop-impact behavior and future physics-engine replacement point.
+- Platform notes: The current implementation is lightweight Three.js adapter animation for Web, Android, iOS, and PC/Electron. Core probability and reward rules remain unchanged, and future Unity/Rapier/cannon-es integration can replace this with real collision callbacks while keeping board-coordinate sync.
+- Validation: Ran `node --check` for `src/scene-adapter.js`, `src/app.js`, and `src/assets/machine-definitions.js`; verified a temporary local static server returns 200 for `/`, `src/app.js`, `src/scene-adapter.js`, and `src/assets/machine-definitions.js`.
+- Follow-ups: Refresh the browser and tune `dropImpactRadius`, `dropImpactStrength`, and `dropImpactBoardImpulse` if the collision feedback is too subtle or too strong.
+
+## 2026-05-06 - Long Plush Prize Set
+
+- Request: Replace the current prize set with a batch of long-shaped plush prizes to preview the effect.
+- Changes: Updated `src/assets/prize-definitions.js` with four long-soft-toy prize descriptors and tuned their size, weight, slipperiness, and shape stability; updated `src/scene-adapter.js` with a reusable long-plush capsule body, longer contact shadow, end caps, stripes, tabs, and tips; updated `src/i18n.js` with Chinese and English names; updated `PRODUCT.md` to document long-shaped prize replacement as a resource-layer variation.
+- Platform notes: This stays in asset/resource and Three.js rendering layers. Web, Android, iOS, and PC/Electron use the same prize pool contract, and future engines can map the `long-soft-toy` resource descriptors to their own model/physics assets.
+- Validation: Ran `node --check` for `src/scene-adapter.js`, `src/assets/prize-definitions.js`, `src/i18n.js`, and `src/app.js`; verified a temporary local static server returns 200 for `/`, `src/assets/prize-definitions.js`, `src/scene-adapter.js`, and `src/i18n.js`; imported `prizeTypes` and confirmed all four active prize types use `long-soft-toy`.
+- Follow-ups: Refresh the browser and visually tune long-prize body length, pile density, and catch feel. A later probability-model pass should add explicit long-body contact geometry instead of relying only on `size`, `slipperiness`, and `shapeStability`.
+
+## 2026-05-06 - Dropped Prize Resting Pose Sync
+
+- Request: Fix the unnatural reset where a prize dropped during a long carry returns to its original arranged pose instead of keeping its landed random pose.
+- Changes: Updated `src/scene-adapter.js` so dropped prizes capture their final normalized rotation as `restingTilt` after landing and play-area clamping; returned `restingTilt` and `floatAmount` from `getPrizeBoardState`; refreshed dropped-prize compression, home position, base height, and float amount during drop settlement. Updated `PRODUCT.md` to document final dropped pose sync.
+- Platform notes: The final pose remains part of the engine-neutral board state consumed by Web, Android, iOS, and PC/Electron. Future Unity/Rapier/cannon-es integrations can write final rigid-body orientation into the same `restingTilt` field.
+- Validation: Ran `node --check` for `src/scene-adapter.js`, `src/app.js`, and `src/assets/machine-definitions.js`; verified a temporary local static server returns 200 for `/`, `src/app.js`, `src/scene-adapter.js`, and `src/assets/machine-definitions.js`.
+- Follow-ups: Refresh the browser and test both lift-drop and carry-drop cases with long plush prizes to tune how much final rotation and compression should remain visible.
+
+## 2026-05-06 - Dropped Prize Scale Tail Fix
+
+- Request: Fix the detail where a dropped prize keeps its pose but visibly scales down at the very end of the drop.
+- Changes: Updated `src/scene-adapter.js` so lift/carry drop settlement no longer unconditionally forces dropped prize scale to `1`; added `applyPrizeDisplayScale` to restore only the intended display scale based on current selection state. Updated `PRODUCT.md` to document that drop settlement should not change prize display scale unless a clear visual state requires it.
+- Platform notes: Rendering-adapter fix only. Web, Android, iOS, and PC/Electron keep the same gameplay state and board-coordinate contracts; future engines should treat display scale separately from physical settling state.
+- Validation: Ran `node --check` for `src/scene-adapter.js`, `src/app.js`, and `src/assets/machine-definitions.js`; verified a temporary local static server returns 200 for `/`, `src/app.js`, `src/scene-adapter.js`, and `src/assets/machine-definitions.js`.
+- Follow-ups: Refresh the browser and confirm long-carry drop no longer has a final scale pop; exit-success drop still intentionally scales toward disappearing into the exit.
+
+## 2026-05-06 - Selection Scale Decoupled From Physics
+
+- Request: The prize still appeared to shrink back after collision or drop, even after preserving landing pose.
+- Changes: Updated `src/scene-adapter.js` so selected-prize feedback no longer changes prize group scale; removed the dropped-prize display-scale reset helper and kept selection feedback as material highlight only. Updated `PRODUCT.md` to document that collision and drop feedback must not change whole-prize display scale.
+- Platform notes: Rendering-adapter change only. Web, Android, iOS, and PC/Electron now keep prize scale stable through selection refresh, collision, miss impact, lift drop, and carry drop. Future engines should keep UI selection highlighting separate from physical object scale.
+- Validation: Ran `node --check` for `src/scene-adapter.js` and `src/app.js`; checked remaining scale writes are limited to initial visual asset scale, local outline/detail meshes, and intentional exit-disappear `settleScale`; verified a temporary local static server returns 200 for `/`, `src/app.js`, and `src/scene-adapter.js`.
+- Follow-ups: Refresh the browser and retest miss-edge collision, drop impact, lift drop, and long-carry drop to confirm no whole-prize scale pop remains.
+
+## 2026-05-06 - Long Plush Boundary Enhancement
+
+- Request: Long plush prizes still visually merge together when piled or touching.
+- Changes: Updated `src/assets/machine-definitions.js` with stronger long-prize outline and contact-shadow tuning; added `plushSeam` material token in `src/assets/material-tokens.js`; updated `src/scene-adapter.js` to apply deterministic per-instance brightness variation, long-prize seam rings, end dark edges, top ridge, underside crease, and stronger long-prize contact shadows. Updated `PRODUCT.md` with the long-prize boundary strategy.
+- Platform notes: Rendering and asset-configuration change only. Web, Android, iOS, and PC/Electron keep the same gameplay state and board-coordinate contracts. Future engines should map these boundary cues to mesh seams, material variants, or texture details rather than changing core gameplay size.
+- Validation: Ran `node --check` for `src/scene-adapter.js`, `src/assets/machine-definitions.js`, `src/assets/material-tokens.js`, and `src/app.js`; verified a temporary local static server returns 200 for `/`, `src/scene-adapter.js`, `src/assets/machine-definitions.js`, and `src/assets/material-tokens.js`.
+- Follow-ups: Refresh the browser and visually tune seam strength. If same-color prizes still fuse, reduce visual overlap for long prizes or add true collision-aware spacing/physics bodies in the next pass.
+
+## 2026-05-06 - Long Plush Seam Softening
+
+- Request: Screenshot showed the long-prize boundary pass made the toys look over-segmented with too many dark hard bands.
+- Changes: Updated `src/assets/machine-definitions.js` to soften long-prize outline and contact-shadow strength; updated `src/assets/material-tokens.js` so plush seams are translucent and less black; updated `src/scene-adapter.js` so seam color follows a darker version of each prize body color, seam rings are fewer and thinner, and ridge/underside creases are slimmer. Updated `PRODUCT.md` to clarify the intent of light same-color seams rather than heavy black bands.
+- Platform notes: Rendering and asset-token tuning only. Web, Android, iOS, and PC/Electron keep the same gameplay behavior; future engines should preserve the distinction between natural material seams and hard collision/segmentation boundaries.
+- Validation: Ran `node --check` for `src/scene-adapter.js`, `src/assets/machine-definitions.js`, `src/assets/material-tokens.js`, and `src/app.js`; verified a temporary local static server returns 200 for `/`, `src/scene-adapter.js`, `src/assets/machine-definitions.js`, and `src/assets/material-tokens.js`.
+- Follow-ups: Refresh the browser and compare whether same-color toys remain distinguishable without looking over-banded. If not, tune pile spacing/overlap next.
+
+## 2026-05-09 - Reward System Design Document
+
+- Request: Write a design document for a fuller reward system before implementation.
+- Changes: Added `docs/reward-system-design.md` covering reward goals, current gaps, reward loops, event-based reward settlement, collection rewards, tasks, exchange rewards, configuration shape, UI behavior, persistence, platform considerations, risks, and phased rollout.
+- Platform notes: The design keeps reward settlement in engine-neutral core logic so Web, Android, iOS, PC/Electron, and future Unity/real-physics adapters can share the same reward model while presenting different UI.
+- Validation: Documentation-only change; no runtime validation required.
+- Follow-ups: When leaving explore mode, implement P1 reward events first before adding collection tasks or exchange systems.
+
+## 2026-05-09 - Reward System OpenSpec Proposal
+
+- Request: Convert the reward system design into an OpenSpec change with proposal, design, and tasks artifacts.
+- Changes: Added `openspec/changes/improve-reward-system/.openspec.yaml`, `proposal.md`, `design.md`, and `tasks.md`. The OpenSpec design incorporates the reward-system design and scopes implementation around event-based rewards first.
+- Platform notes: The proposal keeps reward calculation in reusable core logic and calls out Web, Android, iOS, PC/Electron, and future Unity/real-physics adapter compatibility.
+- Validation: Verified OpenSpec artifact files exist. The `openspec` CLI is not available in the current PATH, so CLI status validation could not be run.
+- Follow-ups: Run `openspec status --change "improve-reward-system"` once the OpenSpec CLI is available, then apply the change.
+
+## 2026-05-09 - Reward System OpenSpec Scope Revision
+
+- Request: Evaluate and revise the reward-system OpenSpec change so rewards split into prizes and points, points convert directly into coins, manual coin insertion is removed, caught prizes go into collection, and collection goals can later redeem physical prizes.
+- Changes: Updated `docs/reward-system-design.md`, `openspec/changes/improve-reward-system/proposal.md`, `design.md`, and `tasks.md` to scope the change around prize collection, point-to-coin settlement, no-insert grabbing, collection modal, near-fullscreen success modal, and engine-neutral reward settlement.
+- Platform notes: The revised design requires mobile/PC-friendly modal layouts and keeps reward logic independent from Three.js so future Android, iOS, PC/Electron, Unity, or real-physics implementations can reuse the core settlement model.
+- Validation: Documentation and OpenSpec-artifact update only; runtime validation not required. The `openspec` CLI is not available in the current PATH, so CLI status validation could not be run.
+- Follow-ups: Run `openspec status --change "improve-reward-system"` once the OpenSpec CLI is available, then apply the change.
+
+## 2026-05-09 - Reward System Implementation
+
+- Request: Apply the `improve-reward-system` OpenSpec change.
+- Changes: Removed the manual coin-insert flow; grabbing now checks and deducts `PLAY_COST` directly, then converts earned points back into balance. Updated reward settlement to return `points`, `coinDelta`, event metadata, collection deltas, and presentation mode. Added engine-neutral collection goals, prize point metadata, collection tracking, a caught-prize modal, a near-fullscreen success modal, point-to-coin copy, and product documentation updates.
+- Platform notes: Web UI now has responsive collection and success modals for mobile Web/Android/iOS and PC/Electron. Reward and collection settlement use core data, prize descriptors, and `roundContext`, not Three.js meshes, preserving future Unity/real-physics replacement options.
+- Validation: Ran `node --check` for `src/app.js`, `src/core/reward-rules.js`, `src/core/game-config.js`, `src/core/collection-goals.js`, `src/assets/prize-definitions.js`, and `src/i18n.js`; ran a reward simulation for miss, near miss, lift drop, carry drop, first win, and duplicate win including balance deltas; verified the existing static server returns 200 for `/` and `src/app.js`; ran OpenSpec CLI status for `improve-reward-system`.
+- Follow-ups: Perform hands-on browser QA for modal polish, success presentation timing, and mobile viewport fit.
+
+## 2026-05-09 - No-Aim Miss Points Adjustment
+
+- Request: In `improve-reward-system`, if the claw is not aimed accurately, award no points.
+- Changes: Updated reward rules so low-quality misses return `points: 0` and `coinDelta: 0`, while near misses and staged drops still award points. Updated point config, Chinese/English copy, `PRODUCT.md`, `docs/reward-system-design.md`, and OpenSpec design/tasks to reflect that no-aim misses earn no points.
+- Platform notes: Core reward behavior remains engine-neutral and based on `roundContext.aimQuality`; Web/Android/iOS/PC UI only changes text feedback.
+- Validation: Ran `node --check` for `src/core/reward-rules.js`, `src/core/game-config.js`, `src/i18n.js`, and `src/app.js`; ran a reward simulation confirming low-quality miss gives 0 points/0 coin delta while near miss, staged drops, first win, and duplicate win still award points; verified the static server returns 200 for `src/core/reward-rules.js`.
+- Follow-ups: None.
+
+## 2026-05-09 - Miss Reward Threshold Alignment
+
+- Request: Fix the case where the UI says the claw missed and earned no points, but the cumulative points or balance still increases.
+- Changes: Added `REWARD_CONFIG.points.nearMissMinAimQuality` and updated `src/core/reward-rules.js` so low-quality miss feedback and near-miss point awards share the same threshold. Updated `PRODUCT.md`, `docs/reward-system-design.md`, and OpenSpec design/tasks with the threshold.
+- Platform notes: The fix stays in engine-neutral reward config and core settlement, so Web, Android, iOS, PC/Electron, and future Unity/real-physics adapters only need to provide the same `aimQuality` input.
+- Validation: Ran `node --check` for `src/core/reward-rules.js`, `src/core/game-config.js`, `src/app.js`, and `src/i18n.js`; ran a reward simulation confirming an `aimQuality` of `0.3` now gives `0` points/`0` coin delta, keeps cumulative points at `5`, and leaves balance at `2` after a `5 - 3` play-cost deduction.
+- Follow-ups: Refresh the browser before retesting so the updated ES module is loaded.
+
+## 2026-05-09 - Capybara Plush Prize Set
+
+- Request: Replace the current plush prizes with toys based on the provided `卡皮巴拉.jpg` reference.
+- Changes: Replaced prize descriptors with four engine-neutral `capybara-plush` prize types, updated collection goals to target the capybara set, added capybara material tokens, and added a Three.js capybara plush mesh with rounded body, dark muzzle, small ears/feet, green sling straps, and optional backpack. Updated i18n prize/goal names and `PRODUCT.md`.
+- Platform notes: Core gameplay and probability logic remain unchanged; Web, Android, iOS, and PC/Electron use the same prize descriptors, while future Unity/real-physics adapters can map `capybara-plush` and the accessory fields to native models/materials.
+- Validation: Ran `node --check` for `src/scene-adapter.js`, `src/assets/prize-definitions.js`, `src/assets/material-tokens.js`, `src/core/collection-goals.js`, and `src/i18n.js`; ran a Node import check confirming all four active prizes are `capybara-plush` and covered by collection goals; verified the static server returns 200 for `src/assets/prize-definitions.js` with `capybara-plush`.
+- Follow-ups: Refresh the browser and visually tune capybara body scale, strap position, and pile spacing if the toys overlap too much or read too small under the claw.
+
+## 2026-05-09 - Held Prize Contact Connection
+
+- Request: Improve the grabbed scene because the prize and claw look disconnected and unnatural.
+- Changes: Added held-prize offset and tether tuning to `src/assets/machine-definitions.js`; updated `src/scene-adapter.js` so successful grabs calculate prize-type contact height, reduce fixed hanging gap, and draw three dynamic short grip tethers from estimated claw tips to prize contact marks during lift/carry. Updated `PRODUCT.md` with the visual connection rule.
+- Platform notes: Rendering-only change for Web, Android, iOS, and PC/Electron. Core catch probability, reward settlement, and engine-neutral prize descriptors are unchanged; future physics engines can replace the tether visuals with true collision/contact constraints.
+- Validation: Ran `node --check` for `src/scene-adapter.js`, `src/assets/machine-definitions.js`, and `src/app.js`; verified the static server returns 200 for `src/scene-adapter.js` and includes `updateGripTethers`.
+- Follow-ups: Refresh the browser and retest a successful grab; tune `liftPrizeOffsetY`, `carryPrizeOffsetY`, and `gripTetherRadius` if the contact looks too tight or too visible.
+
+## 2026-05-09 - Git Commit Writer Skill
+
+- Request: Add a Git commit message writing skill while preserving the existing project skill organization style.
+- Changes: Added `.agents/skills/git-commit-writer/SKILL.md` as a standalone skill folder with the same minimal `SKILL.md`-only structure used by existing project skills. The skill defines Conventional Commit title rules, commit message body rules, output format, examples, and a guardrail against staging or committing unless explicitly requested.
+- Platform notes: Skill-only workflow addition; no Web, Android, iOS, PC, gameplay, rendering, or deployment behavior changed.
+- Validation: Verified the skill file exists and follows the existing project skill frontmatter style.
+- Follow-ups: None.

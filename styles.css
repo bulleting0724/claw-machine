@@ -460,14 +460,17 @@ select {
   font-size: 13px;
 }
 
-.prize-list {
+.collection-summary,
+.collection-list,
+.goal-list {
   display: grid;
   gap: 9px;
 }
 
-.prize-card {
+.collection-card,
+.goal-card {
   width: 100%;
-  min-height: 72px;
+  min-height: 68px;
   border-radius: 8px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.055);
@@ -479,16 +482,12 @@ select {
   text-align: left;
 }
 
-.prize-card.active {
-  border-color: var(--cyan);
-  box-shadow: inset 0 0 0 1px rgba(56, 214, 255, 0.32), 0 0 22px rgba(56, 214, 255, 0.14);
+.goal-card {
+  grid-template-columns: 1fr auto;
 }
 
-.prize-card.inventory {
-  cursor: default;
-}
-
-.prize-emoji {
+.prize-emoji,
+.collection-icon {
   width: 46px;
   height: 46px;
   display: grid;
@@ -498,24 +497,34 @@ select {
   font-size: 26px;
 }
 
-.prize-meta {
+.prize-meta,
+.collection-meta,
+.goal-meta {
   min-width: 0;
   display: grid;
   gap: 4px;
 }
 
 .prize-meta strong,
-.prize-meta small {
+.prize-meta small,
+.collection-meta strong,
+.collection-meta small,
+.goal-meta strong,
+.goal-meta small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.prize-meta small {
+.prize-meta small,
+.collection-meta small,
+.goal-meta small {
   color: var(--muted);
 }
 
-.prize-cost {
+.prize-cost,
+.collection-count,
+.goal-state {
   color: var(--amber);
   font-weight: 800;
 }
@@ -535,16 +544,10 @@ select {
   border-radius: 8px;
   padding: 12px;
   display: grid;
-  grid-template-columns: minmax(120px, 180px) auto minmax(130px, 190px);
+  grid-template-columns: auto minmax(130px, 190px);
   align-items: center;
   justify-content: center;
   gap: 18px;
-}
-
-.coin {
-  background: linear-gradient(135deg, #ffc857, #ff9f1c);
-  color: #1f1400;
-  font-weight: 900;
 }
 
 .direction-pad {
@@ -599,6 +602,117 @@ select {
   box-shadow: 0 5px 0 #861827, 0 14px 24px rgba(255, 77, 94, 0.22);
 }
 
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 7, 12, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.modal-panel {
+  position: relative;
+  z-index: 1;
+  width: min(860px, 100%);
+  max-height: min(760px, 92vh);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(20, 25, 34, 0.96);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.modal-header {
+  min-height: 64px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-content {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  overflow: auto;
+  max-height: calc(92vh - 64px);
+}
+
+.modal-content h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.win-panel {
+  min-height: min(680px, 92vh);
+  width: min(760px, 100%);
+  padding: 28px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 16%, rgba(255, 200, 87, 0.26), transparent 18rem),
+    rgba(18, 22, 31, 0.97);
+}
+
+.win-banner {
+  margin: 0;
+  color: var(--amber);
+  font-size: clamp(28px, 5vw, 58px);
+  font-weight: 1000;
+}
+
+.win-prize-icon {
+  width: clamp(112px, 24vw, 190px);
+  aspect-ratio: 1;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: clamp(56px, 12vw, 96px);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+}
+
+.win-rarity,
+.win-goal,
+.win-points {
+  margin: 0;
+}
+
+.win-rarity {
+  color: var(--cyan);
+  font-weight: 800;
+}
+
+.win-goal {
+  color: var(--muted);
+}
+
+.win-points {
+  color: var(--green);
+  font-size: 20px;
+  font-weight: 900;
+}
+
 @media (max-width: 920px) {
   .app-shell {
     padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
@@ -629,23 +743,32 @@ select {
     max-height: none;
   }
 
-  .prize-list {
+  .collection-summary,
+  .collection-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .prize-card {
+  .collection-card {
     grid-template-columns: 42px 1fr;
   }
 
-  .prize-cost {
+  .collection-count {
     grid-column: 2;
   }
 
   .control-deck {
     position: sticky;
     bottom: 0;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: auto 1fr;
     gap: 10px;
+  }
+
+  .modal-content {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-panel {
+    max-height: 94vh;
   }
 }
 
@@ -677,17 +800,16 @@ select {
     inset: 5% 3% 3%;
   }
 
-  .prize-list {
+  .collection-summary,
+  .collection-list {
     grid-template-columns: 1fr;
   }
 
   .control-deck {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
   }
 
   .direction-pad {
-    order: 3;
-    grid-column: 1 / -1;
     justify-self: center;
   }
 

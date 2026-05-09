@@ -80,6 +80,13 @@ export const materialTokens = {
     color: 0x0c1119,
     opacity: 0.62,
   },
+  plushSeam: {
+    color: 0x303746,
+    opacity: 0.74,
+    transparent: true,
+    roughness: 0.78,
+    metalness: 0.02,
+  },
   plushContactShadow: {
     color: 0x05070a,
     opacity: 0.34,
@@ -87,5 +94,19 @@ export const materialTokens = {
   plushDark: {
     color: 0x171b22,
     roughness: 0.55,
+  },
+  capybaraMuzzle: {
+    color: 0x6b4026,
+    roughness: 0.7,
+  },
+  capybaraStrap: {
+    color: 0x9bea38,
+    roughness: 0.48,
+    metalness: 0.02,
+  },
+  capybaraPack: {
+    color: 0x5bd33a,
+    roughness: 0.55,
+    metalness: 0.02,
   },
 };

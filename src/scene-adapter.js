@@ -90,7 +90,6 @@ export class SceneAdapter {
         child.material.emissive?.set(selected ? 0x193d4a : 0x000000);
         child.material.emissiveIntensity = selected ? 0.6 : 0;
       });
-      group.scale.setScalar(selected ? 1.08 : 1);
     });
   }
 
@@ -146,6 +145,7 @@ export class SceneAdapter {
 
     let prizeStart = null;
     let missImpactPositions = [];
+    let dropImpactPositions = [];
 
     if (success && prize) {
       prizeStart = prize.position.clone();
@@ -178,11 +178,12 @@ export class SceneAdapter {
             prize.userData.dropPromise = this.playPrizeDrop(prize, FLOOR_Y + 0.52);
           }
         } else {
-          const hangOffset = 0.74 + Math.sin(t * Math.PI * 5) * 0.05;
+          const hangOffset = clawDefinition.liftPrizeOffsetY + Math.sin(t * Math.PI * 5) * 0.04;
           const easedPull = easeInOut(t);
           const target = this.getPrizeHangPosition(hangOffset);
           prize.position.lerpVectors(prizeStart, target, easedPull);
           this.applyHeldPrizeRotation(prize, easedPull);
+          this.updateGripTethers(prize);
         }
       }
     });
@@ -190,13 +191,13 @@ export class SceneAdapter {
     if (liftDropped && prize) {
       this.showGripContact(prize, false);
       await prize.userData.dropPromise;
+      dropImpactPositions = await this.playDropImpact(prize, { strength: 0.82 });
       prize.userData.dropStarted = false;
       prize.userData.dropPromise = null;
       prize.userData.caught = false;
       prize.userData.gripProfile = null;
       this.activeGripPrize = null;
       this.clampPrizeToPlayArea(prize);
-      prize.scale.setScalar(1);
     } else if (success && prize) {
       const start = this.clawTarget.position.clone();
       const dropAt = 0.35 + Math.random() * 0.32;
@@ -218,20 +219,20 @@ export class SceneAdapter {
             prize.userData.dropPromise = this.playPrizeDrop(prize, FLOOR_Y + 0.52);
           }
         } else {
-          this.attachPrizeToClaw(prize, 1.06 + Math.sin(t * Math.PI * 8) * 0.1);
+          this.attachPrizeToClaw(prize, clawDefinition.carryPrizeOffsetY + Math.sin(t * Math.PI * 8) * 0.055);
         }
       });
 
       if (carryDropped) {
         this.showGripContact(prize, false);
         await prize.userData.dropPromise;
+        dropImpactPositions = await this.playDropImpact(prize, { strength: 1 });
         prize.userData.dropStarted = false;
         prize.userData.dropPromise = null;
         prize.userData.caught = false;
         prize.userData.gripProfile = null;
         this.activeGripPrize = null;
         this.clampPrizeToPlayArea(prize);
-        prize.scale.setScalar(1);
       } else {
         await this.animateClawOpen(true, 260);
         this.showGripContact(prize, false);
@@ -263,6 +264,7 @@ export class SceneAdapter {
       dropped,
       dropStage: liftDropped ? "lift" : carryDropped ? "carry" : null,
       dropPosition: dropped && prize ? this.getPrizeBoardState(prize) : null,
+      dropImpactPositions,
       missImpactPositions,
       missImpactPosition: missImpactPositions.find((item) => item.prizeId === missImpact?.targetPrizeId)?.position ?? null,
     };
@@ -594,6 +596,7 @@ export class SceneAdapter {
 
   createPrize(prize) {
     const color = new THREE.Color(prize.color);
+    color.offsetHSL(0, 0, getPrizeColorVariant(prize.id));
     const bodyMaterial = createStandardMaterial({
       color,
       roughness: 0.62,
@@ -603,9 +606,17 @@ export class SceneAdapter {
     const outlineMaterial = createOutlineMaterial(materialTokens.plushBoundary);
     const contactShadowMaterial = createContactShadowMaterial({
       ...materialTokens.plushContactShadow,
-      opacity: softPileDefinition.contactShadowOpacity,
+      opacity: isLongPrize(prize) ? softPileDefinition.longContactShadowOpacity : softPileDefinition.contactShadowOpacity,
     });
     const darkMaterial = createStandardMaterial(materialTokens.plushDark);
+    const muzzleMaterial = createStandardMaterial(materialTokens.capybaraMuzzle);
+    const strapMaterial = createStandardMaterial(materialTokens.capybaraStrap);
+    const packMaterial = createStandardMaterial(materialTokens.capybaraPack);
+    const seamColor = color.clone().multiplyScalar(0.5).lerp(new THREE.Color(materialTokens.plushSeam.color), 0.18);
+    const seamMaterial = createStandardMaterial({
+      ...materialTokens.plushSeam,
+      color: seamColor,
+    });
     const group = new THREE.Group();
     const visualRoot = new THREE.Group();
     const visualScale = softPileDefinition.prizeVisualScale ?? 1;
@@ -614,13 +625,25 @@ export class SceneAdapter {
     group.userData.visualRoot = visualRoot;
     group.userData.baseScale = (prize.size ?? 1) * visualScale;
 
-    const bodyGeometry = new THREE.SphereGeometry(0.46, 32, 24);
+    const longPrize = isLongPrize(prize);
+    const capybaraPrize = isCapybaraPrize(prize);
+    const bodyGeometry = longPrize
+      ? new THREE.CapsuleGeometry(0.3, 0.95, 10, 24)
+      : new THREE.SphereGeometry(0.46, 32, 24);
     const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
     const bodyOutline = new THREE.Mesh(bodyGeometry, outlineMaterial);
     const size = prize.size ?? 1;
     const compression = Math.min(prize.compression ?? 0, softPileDefinition.maxCompression);
-    body.scale.set(size * (1 + compression * 0.22), size * (1.08 - compression), size * (0.92 + compression * 0.18));
-    bodyOutline.scale.copy(body.scale).multiplyScalar(softPileDefinition.outlineScale);
+    if (longPrize) {
+      body.rotation.z = Math.PI / 2;
+      bodyOutline.rotation.copy(body.rotation);
+      body.scale.set(size * (0.82 + compression * 0.12), size * (1.16 - compression * 0.38), size * (0.84 + compression * 0.16));
+    } else if (capybaraPrize) {
+      body.scale.set(size * (1.05 + compression * 0.12), size * (1.18 - compression * 0.52), size * (0.86 + compression * 0.14));
+    } else {
+      body.scale.set(size * (1 + compression * 0.22), size * (1.08 - compression), size * (0.92 + compression * 0.18));
+    }
+    bodyOutline.scale.copy(body.scale).multiplyScalar(longPrize ? softPileDefinition.longOutlineScale : softPileDefinition.outlineScale);
     bodyOutline.renderOrder = -1;
     body.castShadow = true;
     body.receiveShadow = true;
@@ -630,11 +653,29 @@ export class SceneAdapter {
     const contactShadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), contactShadowMaterial);
     contactShadow.position.set(0, -0.44, 0.02);
     contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.scale.set(size * 1.18, size * 0.88, 1);
+    contactShadow.scale.set(
+      size * (longPrize ? 2.25 : capybaraPrize ? 1.35 : 1.18),
+      size * (longPrize ? 0.66 : capybaraPrize ? 0.96 : 0.88),
+      1,
+    );
     contactShadow.renderOrder = -2;
     visualRoot.add(contactShadow);
 
-    if (prize.shape === "bunny") {
+    if (longPrize) {
+      this.addLongPrizeDetails(visualRoot, prize, bodyMaterial, accentMaterial, outlineMaterial, darkMaterial, seamMaterial);
+    } else if (capybaraPrize) {
+      this.addCapybaraPrizeDetails(
+        visualRoot,
+        prize,
+        bodyMaterial,
+        muzzleMaterial,
+        strapMaterial,
+        packMaterial,
+        outlineMaterial,
+        darkMaterial,
+        seamMaterial,
+      );
+    } else if (prize.shape === "bunny") {
       this.addEar(visualRoot, -0.22, bodyMaterial, outlineMaterial);
       this.addEar(visualRoot, 0.22, bodyMaterial, outlineMaterial);
     } else if (prize.shape === "dino") {
@@ -657,16 +698,18 @@ export class SceneAdapter {
       this.addRoundEar(visualRoot, 0.34, bodyMaterial, outlineMaterial);
     }
 
-    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.25, 24, 16), accentMaterial);
-    belly.position.set(0, -0.1, 0.36);
-    belly.scale.set(1.1, 0.85, 0.35);
-    visualRoot.add(belly);
+    if (!capybaraPrize) {
+      const belly = new THREE.Mesh(new THREE.SphereGeometry(0.25, 24, 16), accentMaterial);
+      belly.position.set(0, longPrize ? -0.02 : -0.1, 0.36);
+      belly.scale.set(longPrize ? 2.2 : 1.1, longPrize ? 0.42 : 0.85, longPrize ? 0.22 : 0.35);
+      visualRoot.add(belly);
 
-    [-0.15, 0.15].forEach((x) => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), darkMaterial);
-      eye.position.set(x, 0.18, 0.42);
-      visualRoot.add(eye);
-    });
+      [-0.15, 0.15].forEach((x) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), darkMaterial);
+        eye.position.set(longPrize ? 0.52 + x * 0.32 : x, longPrize ? 0.08 : 0.18, 0.42);
+        visualRoot.add(eye);
+      });
+    }
 
     group.position.y = this.getPrizeFloorY(prize);
     return group;
@@ -698,6 +741,236 @@ export class SceneAdapter {
     ear.position.set(x, 0.42, 0.02);
     ear.castShadow = true;
     group.add(ear);
+  }
+
+  addLongPrizeDetails(group, prize, bodyMaterial, accentMaterial, outlineMaterial, darkMaterial, seamMaterial) {
+    this.addLongSeamBands(group, seamMaterial);
+
+    const stripeGeometry = new THREE.BoxGeometry(0.055, 0.56, 0.06);
+    [-0.42, 0, 0.42].forEach((x) => {
+      const stripe = new THREE.Mesh(stripeGeometry, accentMaterial);
+      stripe.position.set(x, 0.02, 0.455);
+      stripe.rotation.z = 0.08;
+      stripe.castShadow = true;
+      group.add(stripe);
+    });
+
+    const endGeometry = new THREE.SphereGeometry(0.2, 18, 12);
+    [-0.78, 0.78].forEach((x) => {
+      const endOutline = new THREE.Mesh(endGeometry, outlineMaterial);
+      endOutline.position.set(x, 0, 0.02);
+      endOutline.scale.set(0.86, 1.05, 0.74).multiplyScalar(softPileDefinition.outlineScale);
+      group.add(endOutline);
+
+      const end = new THREE.Mesh(endGeometry, accentMaterial);
+      end.position.set(x, 0, 0.02);
+      end.scale.set(0.86, 1.05, 0.74);
+      end.castShadow = true;
+      group.add(end);
+    });
+
+    if (prize.shape === "long-eared") {
+      this.addLongTab(group, 0.64, 0.22, bodyMaterial, outlineMaterial);
+      this.addLongTab(group, 0.64, -0.22, bodyMaterial, outlineMaterial);
+    } else if (prize.shape === "long-tipped") {
+      this.addLongTip(group, -0.86, accentMaterial, outlineMaterial);
+      this.addLongTip(group, 0.86, accentMaterial, outlineMaterial);
+    } else if (prize.shape === "long-roll") {
+      const star = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.06, 5), darkMaterial);
+      star.position.set(0.6, 0.2, 0.46);
+      star.rotation.z = Math.PI / 5;
+      group.add(star);
+    }
+  }
+
+  addLongSeamBands(group, seamMaterial) {
+    const ringGeometry = new THREE.TorusGeometry(0.255, 0.009, 6, 36);
+    [-0.54, 0.54].forEach((x) => {
+      const ring = new THREE.Mesh(ringGeometry, seamMaterial);
+      ring.position.set(x, 0, 0.045);
+      ring.rotation.y = Math.PI / 2;
+      ring.castShadow = true;
+      group.add(ring);
+    });
+
+    const ridgeGeometry = new THREE.CapsuleGeometry(0.01, 1.3, 5, 12);
+    const ridge = new THREE.Mesh(ridgeGeometry, seamMaterial);
+    ridge.position.set(0, 0.25, 0.32);
+    ridge.rotation.z = Math.PI / 2;
+    ridge.castShadow = true;
+    group.add(ridge);
+
+    const undersideGeometry = new THREE.BoxGeometry(1.32, 0.025, 0.026);
+    const underside = new THREE.Mesh(undersideGeometry, seamMaterial);
+    underside.position.set(0, -0.28, 0.18);
+    underside.castShadow = true;
+    group.add(underside);
+  }
+
+  addLongTab(group, x, y, material, outlineMaterial) {
+    const geometry = new THREE.CapsuleGeometry(0.055, 0.22, 6, 10);
+    const tabOutline = new THREE.Mesh(geometry, outlineMaterial);
+    tabOutline.position.set(x, y, 0.2);
+    tabOutline.rotation.z = Math.PI / 2;
+    tabOutline.scale.setScalar(softPileDefinition.outlineScale);
+    group.add(tabOutline);
+
+    const tab = new THREE.Mesh(geometry, material);
+    tab.position.copy(tabOutline.position);
+    tab.rotation.copy(tabOutline.rotation);
+    tab.castShadow = true;
+    group.add(tab);
+  }
+
+  addLongTip(group, x, material, outlineMaterial) {
+    const geometry = new THREE.ConeGeometry(0.13, 0.26, 16);
+    const tipOutline = new THREE.Mesh(geometry, outlineMaterial);
+    tipOutline.position.set(x, 0, 0.02);
+    tipOutline.rotation.z = x > 0 ? -Math.PI / 2 : Math.PI / 2;
+    tipOutline.scale.setScalar(softPileDefinition.outlineScale);
+    group.add(tipOutline);
+
+    const tip = new THREE.Mesh(geometry, material);
+    tip.position.copy(tipOutline.position);
+    tip.rotation.copy(tipOutline.rotation);
+    tip.castShadow = true;
+    group.add(tip);
+  }
+
+  addCapybaraPrizeDetails(group, prize, bodyMaterial, muzzleMaterial, strapMaterial, packMaterial, outlineMaterial, darkMaterial, seamMaterial) {
+    const headGeometry = new THREE.SphereGeometry(0.3, 28, 18);
+    const headOutline = new THREE.Mesh(headGeometry, outlineMaterial);
+    headOutline.position.set(0, 0.16, 0.4);
+    headOutline.scale.set(1.08, 0.9, 0.72).multiplyScalar(softPileDefinition.outlineScale);
+    group.add(headOutline);
+
+    const head = new THREE.Mesh(headGeometry, bodyMaterial);
+    head.position.copy(headOutline.position);
+    head.scale.set(1.08, 0.9, 0.72);
+    head.castShadow = true;
+    group.add(head);
+
+    const muzzleGeometry = new THREE.SphereGeometry(0.18, 24, 14);
+    const muzzle = new THREE.Mesh(muzzleGeometry, muzzleMaterial);
+    muzzle.position.set(0, 0.13, 0.62);
+    muzzle.scale.set(1.34, 1.06, 0.42);
+    muzzle.castShadow = true;
+    group.add(muzzle);
+
+    const noseLine = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.18, 0.012), darkMaterial);
+    noseLine.position.set(0, 0.11, 0.706);
+    group.add(noseLine);
+
+    [-0.07, 0.07].forEach((x) => {
+      const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), darkMaterial);
+      nostril.position.set(x, 0.22, 0.72);
+      nostril.scale.set(1, 0.65, 0.32);
+      group.add(nostril);
+    });
+
+    [-0.15, 0.15].forEach((x) => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 8), darkMaterial);
+      eye.position.set(x, 0.31, 0.59);
+      eye.scale.set(1.15, 0.65, 0.5);
+      group.add(eye);
+    });
+
+    [-0.25, 0.25].forEach((x) => {
+      const earOutline = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 10), outlineMaterial);
+      earOutline.position.set(x, 0.48, 0.18);
+      earOutline.scale.set(0.82, 1.08, 0.72).multiplyScalar(softPileDefinition.outlineScale);
+      group.add(earOutline);
+
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 10), muzzleMaterial);
+      ear.position.copy(earOutline.position);
+      ear.scale.set(0.82, 1.08, 0.72);
+      ear.castShadow = true;
+      group.add(ear);
+    });
+
+    this.addCapybaraStrap(group, strapMaterial, seamMaterial);
+    if (prize.accessory === "leaf-backpack") {
+      this.addCapybaraPack(group, packMaterial, outlineMaterial);
+    }
+    this.addCapybaraFeet(group, muzzleMaterial, outlineMaterial);
+    this.addCapybaraFurLines(group, seamMaterial);
+  }
+
+  addCapybaraStrap(group, strapMaterial, seamMaterial) {
+    const strapCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.48, 0.2, 0.42),
+      new THREE.Vector3(-0.22, 0.34, 0.52),
+      new THREE.Vector3(0.22, 0.18, 0.55),
+      new THREE.Vector3(0.5, -0.08, 0.34),
+    ]);
+    const strap = new THREE.Mesh(new THREE.TubeGeometry(strapCurve, 32, 0.035, 10, false), strapMaterial);
+    strap.castShadow = true;
+    group.add(strap);
+
+    const lowerCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.46, -0.08, 0.38),
+      new THREE.Vector3(-0.16, 0.03, 0.48),
+      new THREE.Vector3(0.24, -0.08, 0.5),
+      new THREE.Vector3(0.48, -0.28, 0.28),
+    ]);
+    const lowerStrap = new THREE.Mesh(new THREE.TubeGeometry(lowerCurve, 32, 0.032, 10, false), strapMaterial);
+    lowerStrap.castShadow = true;
+    group.add(lowerStrap);
+
+    const stitch = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.014, 0.018), seamMaterial);
+    stitch.position.set(-0.08, 0.17, 0.555);
+    stitch.rotation.z = -0.16;
+    group.add(stitch);
+  }
+
+  addCapybaraPack(group, packMaterial, outlineMaterial) {
+    const packGeometry = new THREE.SphereGeometry(0.22, 20, 14);
+    const packOutline = new THREE.Mesh(packGeometry, outlineMaterial);
+    packOutline.position.set(0.52, 0.02, -0.02);
+    packOutline.scale.set(0.68, 1.18, 0.8).multiplyScalar(softPileDefinition.outlineScale);
+    group.add(packOutline);
+
+    const pack = new THREE.Mesh(packGeometry, packMaterial);
+    pack.position.copy(packOutline.position);
+    pack.scale.set(0.68, 1.18, 0.8);
+    pack.castShadow = true;
+    group.add(pack);
+
+    const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.22, 18), packMaterial);
+    leaf.position.set(0.48, 0.25, 0.05);
+    leaf.rotation.z = -0.5;
+    leaf.castShadow = true;
+    group.add(leaf);
+  }
+
+  addCapybaraFeet(group, footMaterial, outlineMaterial) {
+    [
+      [-0.24, -0.42, 0.34],
+      [0.24, -0.42, 0.34],
+      [-0.28, -0.42, -0.2],
+      [0.28, -0.42, -0.2],
+    ].forEach(([x, y, z]) => {
+      const footGeometry = new THREE.SphereGeometry(0.09, 14, 10);
+      const footOutline = new THREE.Mesh(footGeometry, outlineMaterial);
+      footOutline.position.set(x, y, z);
+      footOutline.scale.set(1.05, 0.58, 0.78).multiplyScalar(softPileDefinition.outlineScale);
+      group.add(footOutline);
+
+      const foot = new THREE.Mesh(footGeometry, footMaterial);
+      foot.position.copy(footOutline.position);
+      foot.scale.set(1.05, 0.58, 0.78);
+      foot.castShadow = true;
+      group.add(foot);
+    });
+  }
+
+  addCapybaraFurLines(group, seamMaterial) {
+    [-0.22, 0, 0.22].forEach((x, index) => {
+      const line = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.18, 0.012), seamMaterial);
+      line.position.set(x, 0.42 - index * 0.04, 0.25);
+      line.rotation.z = 0.18 - index * 0.18;
+      group.add(line);
+    });
   }
 
   addBeam(x, y, z, width, height, depth, material) {
@@ -752,23 +1025,54 @@ export class SceneAdapter {
       y: clamp(board.y, PLAY_AREA.minY, PLAY_AREA.maxY),
     };
     prize.userData.stackLayer = 0;
-    prize.userData.compression = 0.05;
+    prize.userData.compression = Math.min(
+      softPileDefinition.maxCompression,
+      0.04 + Math.random() * 0.05,
+    );
     prize.userData.pileHeight = 0;
     const world = this.boardToWorldPosition(clamped, prize.userData);
     prize.position.x = world.x;
     prize.position.z = world.z;
     prize.position.y = world.y;
+    prize.userData.home = world.clone();
     prize.userData.baseY = world.y;
+    this.capturePrizeRestingPose(prize, {
+      floatAmount: 0.006 + Math.random() * 0.006,
+    });
   }
 
   getPrizeBoardState(prize) {
     const position = this.worldToBoardPosition(prize.position);
+    const restingTilt = this.getPrizeRestingTilt(prize);
     return {
       x: position.x,
       y: position.y,
       stackLayer: prize.userData.stackLayer ?? 0,
       compression: prize.userData.compression ?? 0,
       pileHeight: prize.userData.pileHeight ?? 0,
+      restingTilt,
+      floatAmount: prize.userData.floatAmount ?? 0.012,
+    };
+  }
+
+  capturePrizeRestingPose(prize, options = {}) {
+    const restingTilt = {
+      x: normalizeAngle(prize.rotation.x),
+      y: normalizeAngle(prize.rotation.y),
+      z: normalizeAngle(prize.rotation.z),
+    };
+    prize.userData.baseRotation = new THREE.Euler(restingTilt.x, restingTilt.y, restingTilt.z);
+    prize.userData.floatAmount = options.floatAmount ?? prize.userData.floatAmount ?? 0.012;
+    prize.rotation.copy(prize.userData.baseRotation);
+    return restingTilt;
+  }
+
+  getPrizeRestingTilt(prize) {
+    const rotation = prize.userData.baseRotation ?? prize.rotation ?? { x: 0, y: 0, z: 0 };
+    return {
+      x: normalizeAngle(rotation.x ?? 0),
+      y: normalizeAngle(rotation.y ?? 0),
+      z: normalizeAngle(rotation.z ?? 0),
     };
   }
 
@@ -799,16 +1103,18 @@ export class SceneAdapter {
   attachPrizeToClaw(prize, hangOffset) {
     prize.position.copy(this.getPrizeHangPosition(hangOffset));
     this.applyHeldPrizeRotation(prize, 1);
+    this.updateGripTethers(prize);
   }
 
   getPrizeHangPosition(hangOffset) {
     const grip = this.getActiveGripProfile();
     const contact = grip?.contactLocal ?? { x: 0, y: 0, z: 0 };
-    const swayX = Math.sin(performance.now() * 0.012) * 0.06;
-    const swayZ = Math.cos(performance.now() * 0.01) * 0.06;
+    const swayAmount = clawDefinition.heldPrizeSway ?? 0.04;
+    const swayX = Math.sin(performance.now() * 0.012) * swayAmount;
+    const swayZ = Math.cos(performance.now() * 0.01) * swayAmount;
     return new THREE.Vector3(
       this.clawTarget.position.x - contact.x * 0.82 + swayX,
-      this.clawTarget.position.y - hangOffset - contact.y * 0.18,
+      this.clawTarget.position.y - hangOffset - contact.y * 0.08,
       this.clawTarget.position.z - contact.z * 0.82 + swayZ,
     );
   }
@@ -818,7 +1124,7 @@ export class SceneAdapter {
     const maxOffset = clawDefinition.contactPointMaxOffset;
     const contactLocal = new THREE.Vector3(
       THREE.MathUtils.clamp(closeWorld.x - prize.position.x, -maxOffset, maxOffset),
-      0.18,
+      getPrizeGripContactHeight(prize),
       THREE.MathUtils.clamp(closeWorld.z - prize.position.z, -maxOffset, maxOffset),
     );
     const angle = Math.atan2(contactLocal.z, contactLocal.x);
@@ -842,6 +1148,7 @@ export class SceneAdapter {
     }
 
     const marks = new THREE.Group();
+    const markLocalPositions = [];
     const material = createStandardMaterial({
       ...materialTokens.clawContactMark,
       transparent: true,
@@ -857,20 +1164,78 @@ export class SceneAdapter {
         grip.contactLocal.y + (i === 0 ? 0.1 : -0.08),
         0.34 + grip.contactLocal.z * 0.32 + Math.sin(angle) * 0.1,
       );
+      markLocalPositions.push(mark.position.clone());
       mark.scale.set(1.25, 0.38, 0.7);
       mark.castShadow = true;
       marks.add(mark);
     }
 
+    grip.markLocalPositions = markLocalPositions;
     marks.visible = false;
     prize.userData.gripMarks = marks;
     (prize.userData.visualRoot ?? prize).add(marks);
+    this.createGripTethers(prize);
   }
 
   showGripContact(prize, visible) {
     if (prize?.userData.gripMarks) {
       prize.userData.gripMarks.visible = visible;
     }
+    if (prize?.userData.gripTethers) {
+      prize.userData.gripTethers.visible = visible;
+    }
+  }
+
+  createGripTethers(prize) {
+    if (prize.userData.gripTethers) {
+      prize.userData.gripTethers.parent?.remove(prize.userData.gripTethers);
+    }
+
+    const tethers = new THREE.Group();
+    const material = createStandardMaterial({
+      ...materialTokens.clawGripPad,
+      roughness: 0.62,
+    });
+    const radius = clawDefinition.gripTetherRadius ?? 0.018;
+    for (let i = 0; i < 3; i += 1) {
+      const tether = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 1, 8), material);
+      tether.castShadow = true;
+      tethers.add(tether);
+    }
+    tethers.visible = false;
+    prize.userData.gripTethers = tethers;
+    this.scene.add(tethers);
+  }
+
+  updateGripTethers(prize) {
+    const grip = prize?.userData?.gripProfile;
+    const tethers = prize?.userData?.gripTethers;
+    const visualRoot = prize?.userData?.visualRoot ?? prize;
+    if (!grip || !tethers || !visualRoot || !tethers.visible) return;
+
+    const markLocalPositions = grip.markLocalPositions ?? [];
+    const up = new THREE.Vector3(0, 1, 0);
+    tethers.children.forEach((tether, index) => {
+      const angle = grip.contactAngle + index * (Math.PI * 2 / 3);
+      const clawPoint = this.clawTarget.localToWorld(new THREE.Vector3(
+        Math.cos(angle) * 0.28,
+        -0.86,
+        Math.sin(angle) * 0.28,
+      ));
+      const markLocal = markLocalPositions[index] ?? grip.contactLocal;
+      const prizePoint = visualRoot.localToWorld(markLocal.clone());
+      const delta = prizePoint.clone().sub(clawPoint);
+      const length = delta.length();
+      if (length < 0.001) {
+        tether.visible = false;
+        return;
+      }
+
+      tether.visible = true;
+      tether.position.copy(clawPoint).add(prizePoint).multiplyScalar(0.5);
+      tether.scale.set(1, length, 1);
+      tether.quaternion.setFromUnitVectors(up, delta.normalize());
+    });
   }
 
   getActiveGripProfile() {
@@ -954,6 +1319,107 @@ export class SceneAdapter {
       prize.userData.compression = Math.min(
         softPileDefinition.maxCompression,
         (prize.userData.compression ?? 0) + (prizeId === impact.targetPrizeId ? 0.02 : 0.01),
+      );
+      return {
+        prizeId,
+        position: {
+          x: endBoard.x,
+          y: endBoard.y,
+          stackLayer: prize.userData.stackLayer ?? 0,
+          compression: prize.userData.compression ?? 0,
+          pileHeight: prize.userData.pileHeight ?? prize.userData.stackLayer ?? 0,
+          restingTilt: prize.userData.baseRotation ?? { x: 0, y: 0, z: 0 },
+          floatAmount: prize.userData.floatAmount ?? 0.012,
+        },
+      };
+    });
+  }
+
+  async playDropImpact(droppedPrize, options = {}) {
+    const radius = physicsTuning.dropImpactRadius ?? 1.35;
+    const limit = physicsTuning.dropImpactLimit ?? 5;
+    const strength = (physicsTuning.dropImpactStrength ?? 0.34) * (options.strength ?? 1);
+    const boardImpulse = physicsTuning.dropImpactBoardImpulse ?? 2.6;
+    const origin = droppedPrize.position.clone();
+
+    const impactedPrizes = [...this.prizeGroups.entries()]
+      .map(([prizeId, prize], index) => {
+        if (prize === droppedPrize || !prize.visible || prize.userData.caught) return null;
+
+        const offset = new THREE.Vector2(prize.position.x - origin.x, prize.position.z - origin.z);
+        let distance = offset.length();
+        if (distance > radius) return null;
+
+        if (distance < 0.001) {
+          const angle = index * 2.3999632297;
+          offset.set(Math.cos(angle), Math.sin(angle));
+          distance = 0.001;
+        }
+
+        const direction = offset.normalize();
+        const falloff = 1 - distance / radius;
+        const intensity = clamp(falloff * strength, 0.08, 1);
+        const startBoard = this.worldToBoardPosition(prize.position);
+        const endBoard = {
+          x: clamp(startBoard.x + direction.x * boardImpulse * intensity, PLAY_AREA.minX, PLAY_AREA.maxX),
+          y: clamp(startBoard.y + direction.y * boardImpulse * intensity, PLAY_AREA.minY, PLAY_AREA.maxY),
+        };
+        const end = this.boardToWorldPosition(endBoard, prize.userData);
+
+        return {
+          prizeId,
+          prize,
+          start: prize.position.clone(),
+          end,
+          startRotation: prize.rotation.clone(),
+          endBoard,
+          intensity,
+          direction,
+          distance,
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, limit);
+
+    if (!impactedPrizes.length) return [];
+
+    droppedPrize.userData.bumping = true;
+    impactedPrizes.forEach(({ prize }) => {
+      prize.userData.bumping = true;
+    });
+
+    const droppedStartRotation = droppedPrize.rotation.clone();
+    const droppedStartY = droppedPrize.position.y;
+
+    await this.tween(560, (t) => {
+      const move = easeOut(Math.min(1, t * 1.08));
+      const rebound = Math.sin(t * Math.PI) * (1 - t);
+
+      droppedPrize.position.y = droppedStartY + rebound * 0.08;
+      droppedPrize.rotation.x = droppedStartRotation.x + rebound * 0.28;
+      droppedPrize.rotation.z = droppedStartRotation.z - rebound * 0.22;
+
+      impactedPrizes.forEach(({ prize, start, end, startRotation, intensity, direction }) => {
+        prize.position.lerpVectors(start, end, move);
+        prize.position.y += rebound * 0.2 * intensity;
+        prize.rotation.x = startRotation.x + direction.y * rebound * 0.62 * intensity;
+        prize.rotation.z = startRotation.z - direction.x * rebound * 0.62 * intensity;
+        prize.rotation.y = startRotation.y + rebound * 0.36 * intensity;
+      });
+    });
+
+    droppedPrize.position.y = droppedStartY;
+    droppedPrize.userData.bumping = false;
+
+    return impactedPrizes.map(({ prizeId, prize, end, endBoard, intensity }) => {
+      prize.position.copy(end);
+      prize.userData.home = end.clone();
+      prize.userData.baseY = end.y;
+      prize.userData.bumping = false;
+      prize.userData.compression = Math.min(
+        softPileDefinition.maxCompression,
+        (prize.userData.compression ?? 0) + 0.018 * intensity,
       );
       return {
         prizeId,
@@ -1190,6 +1656,29 @@ function easeIn(t) {
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
+}
+
+function normalizeAngle(value) {
+  return Math.atan2(Math.sin(value), Math.cos(value));
+}
+
+function isLongPrize(prize) {
+  return prize.visualType === "long-soft-toy" || prize.shape?.startsWith("long-");
+}
+
+function isCapybaraPrize(prize) {
+  return prize.visualType === "capybara-plush" || prize.shape?.includes("capybara");
+}
+
+function getPrizeGripContactHeight(prize) {
+  if (isCapybaraPrize(prize)) return 0.34;
+  if (isLongPrize(prize)) return 0.16;
+  return 0.2;
+}
+
+function getPrizeColorVariant(id = "") {
+  const hash = [...String(id)].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  return ((hash % 7) - 3) * 0.018;
 }
 
 function createStandardMaterial(definition) {

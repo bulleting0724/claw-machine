@@ -35,7 +35,7 @@
           <div class="wallet">
             <span data-i18n="wallet.balance">余额</span>
             <strong><span id="balanceValue">30</span> <span data-i18n="wallet.coins">币</span></strong>
-            <small><span data-i18n="reward.tickets">奖券</span>: <span id="ticketValue">0</span></small>
+            <small><span data-i18n="reward.pointsConverted">积分已转币</span>: <span id="pointsValue">0</span></small>
           </div>
           <button id="rechargeButton" class="button primary" type="button" data-i18n="wallet.recharge">充值</button>
         </div>
@@ -46,7 +46,7 @@
           <div class="viewport-toolbar">
             <div class="status-chip">
               <span class="status-dot"></span>
-              <span id="roundStatus" data-i18n="status.ready">请选择娃娃并投币</span>
+              <span id="roundStatus" data-i18n="status.ready">移动夹子，余额足够即可抓取</span>
             </div>
             <div class="camera-toggle" role="group" aria-label="Camera">
               <button class="icon-button active" type="button" data-camera="front" data-i18n="camera.front">正面</button>
@@ -77,10 +77,11 @@
         <aside class="side-panel">
           <section class="panel-section">
             <div class="section-heading">
-              <h2 data-i18n="prize.select">选择奖品</h2>
+              <h2 data-i18n="collection.title">我的收藏</h2>
               <span id="selectedPrice">3</span>
             </div>
-            <div id="prizeList" class="prize-list" aria-label="Prize list"></div>
+            <div id="collectionSummary" class="collection-summary"></div>
+            <button id="collectionButton" class="button" type="button" data-i18n="collection.open">查看已抓到奖品</button>
           </section>
 
           <section class="panel-section compact">
@@ -98,8 +99,6 @@
       </main>
 
       <footer class="control-deck">
-        <button id="coinButton" class="button coin" type="button" data-i18n="coin.insert">投币</button>
-
         <div class="direction-pad" aria-label="Move claw">
           <button type="button" data-move="up" aria-label="Up">▲</button>
           <button type="button" data-move="left" aria-label="Left">◀</button>
@@ -109,18 +108,40 @@
 
         <button id="grabButton" class="grab-button" type="button" disabled data-i18n="control.grab">抓取</button>
       </footer>
-    </div>
 
-    <template id="prizeTemplate">
-      <div class="prize-card">
-        <span class="prize-emoji"></span>
-        <span class="prize-meta">
-          <strong></strong>
-          <small></small>
-        </span>
-        <span class="prize-cost"></span>
+      <div id="collectionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="collectionModalTitle">
+        <div class="modal-scrim" data-close-modal="collection"></div>
+        <section class="modal-panel collection-modal">
+          <div class="modal-header">
+            <h2 id="collectionModalTitle" data-i18n="collection.title">我的收藏</h2>
+            <button class="icon-button" type="button" data-close-modal="collection" data-i18n="modal.close">关闭</button>
+          </div>
+          <div class="modal-content">
+            <section>
+              <h3 data-i18n="collection.caughtPrizes">已抓到奖品</h3>
+              <div id="collectionList" class="collection-list"></div>
+            </section>
+            <section>
+              <h3 data-i18n="collection.goals">收藏目标</h3>
+              <div id="collectionGoals" class="goal-list"></div>
+            </section>
+          </div>
+        </section>
       </div>
-    </template>
+
+      <div id="winModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="winBanner">
+        <div class="modal-scrim" data-close-modal="win"></div>
+        <section class="modal-panel win-panel">
+          <p id="winBanner" class="win-banner" data-i18n="reward.banner.win">抓到了！</p>
+          <div id="winPrizeIcon" class="win-prize-icon"></div>
+          <h2 id="winPrizeName"></h2>
+          <p id="winPrizeRarity" class="win-rarity"></p>
+          <div id="winGoalProgress" class="win-goal"></div>
+          <p id="winPoints" class="win-points"></p>
+          <button class="button primary" type="button" data-close-modal="win" data-i18n="modal.continue">继续抓取</button>
+        </section>
+      </div>
+    </div>
 
     <script type="module" src="./src/app.js"></script>
   </body>

@@ -25,6 +25,10 @@ export const clawDefinition = {
   contactMarkRadius: 0.075,
   contactMarkOpacity: 0.82,
   contactPointMaxOffset: 0.26,
+  liftPrizeOffsetY: 0.82,
+  carryPrizeOffsetY: 0.9,
+  heldPrizeSway: 0.035,
+  gripTetherRadius: 0.018,
 };
 
 export const exitDefinition = {
@@ -38,6 +42,10 @@ export const physicsTuning = {
   clawSpringDamping: 6.4,
   dropGravity: 9.8,
   dropBounce: 0.28,
+  dropImpactRadius: 1.35,
+  dropImpactLimit: 5,
+  dropImpactStrength: 0.36,
+  dropImpactBoardImpulse: 2.8,
 };
 
 export const softPileDefinition = {
@@ -46,7 +54,9 @@ export const softPileDefinition = {
   overlapRatio: 0.68,
   prizeVisualScale: 0.78,
   outlineScale: 1.045,
+  longOutlineScale: 1.058,
   contactShadowOpacity: 0.4,
+  longContactShadowOpacity: 0.46,
   layerBoardOffsets: [
     { x: 0, y: 0 },
     { x: 2.4, y: -1.8 },

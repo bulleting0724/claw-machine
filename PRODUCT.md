@@ -2,7 +2,7 @@
 
 ## 1. 产品概述
 
-抓娃娃竞技场 3D Demo 是一个面向 Web 和移动 Web 的在线抓娃娃交互原型。当前版本使用 Three.js 构建 3D 娃娃机、夹爪、娃娃、出口、钢索、相机视角和物理感动画，业务层覆盖投币、移动夹爪、抓取判定、运输掉落、出口释放、库存统计和多语言展示。
+抓娃娃竞技场 3D Demo 是一个面向 Web 和移动 Web 的在线抓取交互原型。当前版本使用 Three.js 构建 3D 机器、夹爪、奖品、出口、钢索、相机视角和物理感动画，业务层覆盖余额校验、移动夹爪、抓取判定、运输掉落、出口释放、积分回币、收藏统计和多语言展示。
 
 该 Demo 适合用于验证以下方向：
 
@@ -16,7 +16,8 @@
 ### 2.1 核心玩法
 
 - 用户拥有初始余额。
-- 用户点击投币后，可通过方向按钮或键盘方向键移动夹爪。
+- 用户不需要单独投币，只要余额不少于单局成本即可直接移动夹爪并抓取。
+- 点击抓取时会扣除单局成本；余额不足时会提示充值。
 - 点击抓取后，夹爪缓慢下降，最低点闭合。
 - 系统根据闭合瞬间夹爪位置、娃娃位置、娃娃大小、娃娃难度和本局机器状态计算落点质量与夹持稳定度，并判定是否抓住。
 - 抓住后，夹爪先垂直上升到最高点。
@@ -24,7 +25,10 @@
 - 未掉落时，夹爪本体、钢索和娃娃一起移动到出口。
 - 运输过程中掉落概率会结合夹持稳定度、运输距离、娃娃重量和摆动风险动态计算。
 - 到达出口后，夹爪释放娃娃，娃娃以物理掉落动画进入出口。
-- 每局都会根据成功、未夹住、上升掉落或运输掉落发放少量奖券反馈，成功抓到重复类型娃娃时会转为重复奖励。
+- 每局都会根据成功、擦边、上升掉落或运输掉落发放积分反馈，积分会直接转入总币数；完全没夹准时不发放积分。
+- 成功抓到的对象会作为奖品进入收藏；奖品不限定为娃娃，后续可以替换为长条玩具、球、盒子、盲盒或其他物体。
+- 成功抓到奖品时会展示近似全屏获得弹窗，包括横幅、奖品图案、稀有度、收藏目标进度和积分转币结果。
+- 已抓到奖品通过“我的收藏”弹窗查看，主界面不再展示奖池库存列表。
 - 中途掉落的娃娃会回到可抓区域，并更新业务位置，后续仍可继续抓取。
 
 ### 2.2 3D 表现
@@ -36,6 +40,7 @@
 - 夹爪默认张开，最低点闭合时有短动画和明显角度变化；闭合与抓住态需要保留包裹空间，避免三根爪尖聚拢到同一点。
 - 抓住娃娃后会显示夹持接触点，娃娃会以被夹住的部位为支点偏移和摆动，而不是简单吸附在夹爪正下方。
 - 碰到边缘但没有夹牢时，目标娃娃需要有短促推挤、旋转或位移反馈，附近娃娃可产生轻微连带晃动；发生明显位移时需要回写业务坐标。
+- 上升或运输途中掉落的娃娃落地后，应对附近娃娃产生短促冲击、滚动推挤和回弹反馈；被撞动娃娃的新 board 坐标需要同步回业务层，未来真实物理引擎可用碰撞事件替换该适配层动画。
 - 夹爪移动具备弹簧惯性和明显晃动。
 - 抓取、上升、运输和释放均带有惯性摆动。
 - 物理掉落包含重力、旋转、弹跳和阻尼效果。
@@ -75,11 +80,12 @@
 
 当前交互围绕“一局抓取”组织：
 
-1. 投币。
-2. 移动夹爪。
+1. 移动夹爪。
+2. 确认余额不少于单局成本。
 3. 观察惯性和落点。
 4. 抓取。
 5. 查看是否抓住、是否掉落、是否进入出口。
+6. 结算积分回币，成功时进入收藏并展示获得弹窗。
 
 用户不需要先选择奖品。系统会根据夹爪闭合点自动判定最近且可抓的娃娃，避免“先选择奖品再抓”的不真实流程。
 
@@ -110,17 +116,32 @@ const PROBABILITY_CONFIG = {
 };
 
 const REWARD_CONFIG = {
-  baseTryTickets: 1,
-  baseDropTickets: 3,
-  aimTicketBonus: 4,
-  gripTicketBonus: 6,
-  distanceTicketBonus: 4,
+  playCost: PLAY_COST,
+  points: {
+    noAim: 0,
+    nearMissMinAimQuality: 0.42,
+    nearMissBase: 2,
+    liftBase: 3,
+    carryBase: 4,
+    aimBonus: 4,
+    gripBonus: 6,
+    distanceBonus: 5,
+  },
+  collection: {
+    duplicateMode: "points",
+    showGoalProgressOnWin: true,
+  },
+  economy: {
+    pointsConvertToCoins: true,
+    requireCoinsForRound: true,
+    rechargeWhenBelowCost: true,
+  },
 };
 ```
 
 参数含义：
 
-- `PLAY_COST`：每局投币消耗。
+- `PLAY_COST`：每局抓取消耗，会在抓取开始时从总币数中扣除。
 - `PRIZE_COUNT`：娃娃池数量。
 - `PRIZE_STACK_LAYERS`：娃娃视觉堆叠层数。
 - `MOVE_STEP`：每次方向输入移动夹爪的 board 坐标步长。
@@ -130,12 +151,12 @@ const REWARD_CONFIG = {
 - `aimCurve`：落点质量曲线，数值越高越强调正中目标。
 - `lift`：上升阶段掉落配置，受夹持稳定度、滑度、层级和落点质量影响。
 - `carry`：运输阶段掉落配置，受运输距离、夹持稳定度、重量、摆动和落点质量影响。
-- `REWARD_CONFIG`：未夹住、上升掉落、运输掉落和成功抓取后的奖券反馈配置。
+- `REWARD_CONFIG`：擦边、上升掉落、运输掉落和成功抓取后的积分反馈、积分转币和收藏配置；低于擦边阈值的没夹准状态积分为 0，避免提示“没有获得积分”时仍然回币。
 
 核心判定流程：
 
 ```text
-aimQuality -> gripStability -> catchChance -> liftDropChance -> carryDropChance -> reward
+aimQuality -> gripStability -> catchChance -> liftDropChance -> carryDropChance -> points/collection reward
 ```
 
 其中 `aimQuality` 由夹爪闭合点和目标娃娃中心距离计算，`gripStability` 在整局中复用，避免上升和运输阶段像互不相关的独立抽奖。
@@ -171,8 +192,12 @@ Three.js 场景通过 `src/assets/machine-definitions.js` 中的 `boardMapping` 
 - 上层娃娃不应只是固定高度平铺，而应记录支撑点并向下沉降，优先靠近下层娃娃形成的支撑区域，减少悬浮感。
 - 娃娃视觉层需要保留清晰实体边界。当前 Three.js 适配层通过暗色轮廓、接触阴影、较小横向压缩膨胀和略高层间距，减少多个软体娃娃看起来融合成一个物体的问题。
 - 娃娃视觉尺寸可以通过资源层参数单独缩放，和核心抓取判定尺寸解耦，便于让夹爪视觉上完整包裹娃娃，同时保持概率与业务规则稳定。
+- 当前奖池资源已替换为参考 `卡皮巴拉.jpg` 的卡皮巴拉毛绒玩具系列。卡皮巴拉的圆身体、深色吻部、小耳朵、小脚、绿色挎带/背包等视觉组件由资源层与 Three.js 适配层映射，概率模型仍通过 `size`、`weightClass`、`slipperiness` 和 `shapeStability` 等玩法属性感知差异。
+- 不同卡皮巴拉款式需要保留清晰个体边界。当前 Three.js 适配层通过实例级轻微明暗差、深色吻部/脚部、绿色配件、轻量毛绒线条和接触阴影，降低相邻同色软体看起来融合成一个物体的概率。
+- 成功夹持时，奖品需要在视觉上与爪尖保持明确连接。当前 Three.js 适配层会根据奖品类型计算夹持接触高度，并在爪尖与奖品接触点之间显示短连接/压痕线，避免奖品看起来只是悬空跟随。
 - `supportIds`、`pileHeight` 和 `restingTilt` 是引擎无关的堆叠元数据，可作为后续接入 Rapier、cannon-es、Unity Physics 或其他真实物理引擎时的初始摆放、回退方案或服务端校验数据。
-- 中途掉落后会回写最终 board 坐标、层级和压缩状态，保持业务位置和视觉位置一致。
+- 中途掉落后会回写最终 board 坐标、层级、压缩状态和掉落后的最终姿态，保持业务位置、视觉位置和落地朝向一致，避免掉落后被重置回初始摆放状态。
+- 掉落结算和碰撞反馈不应改变娃娃整体显示缩放；选中反馈只使用材质高亮，不放大或缩小娃娃本体，只有出口消失动画等明确展示状态可以调整缩放。
 
 ## 4. 技术架构
 
@@ -203,10 +228,10 @@ Three.js 场景通过 `src/assets/machine-definitions.js` 中的 `boardMapping` 
 
 - `index.html`：页面结构、PWA manifest、Three.js import map、应用入口。
 - `styles.css`：布局、控制区、响应式适配和 canvas 容器样式。
-- `src/app.js`：Web 页面业务编排、投币、移动、抓取流程、库存展示和状态同步。
+- `src/app.js`：Web 页面业务编排、余额校验、移动、抓取流程、积分回币、收藏弹窗、成功获得弹窗和状态同步。
 - `src/core/game-config.js`：玩法参数、可抓区域、移动步长和出口 board 坐标。
 - `src/core/prize-rules.js`：奖池生成、距离计算、最近可抓娃娃查找和通用数值工具。
-- `src/assets/prize-definitions.js`：娃娃类型、形状、颜色、尺寸和文案 key 等引擎无关资源描述。
+- `src/assets/prize-definitions.js`：奖品类型、形状、颜色、尺寸、积分值、收藏目标和文案 key 等引擎无关资源描述。
 - `src/assets/machine-definitions.js`：机台、夹爪、出口和物理调参的引擎无关描述。
 - `src/assets/material-tokens.js`：Three.js 当前使用的颜色和材质 token，后续可映射到其他引擎材质。
 - `src/scene-adapter.js`：Three.js 场景适配层，负责将资源描述转成 mesh、相机、动画和物理表现。
@@ -248,12 +273,12 @@ http://127.0.0.1:4173/
 
 ### 5.2 操作方式
 
-- 点击“投币”开始一局。
 - 使用方向按钮或键盘方向键移动夹爪。
 - 使用鼠标拖拽或触摸拖动画面调整视角。
 - 使用鼠标滚轮或双指捏合缩放视角。
-- 点击“抓取”或按空格键开始抓取。
+- 点击“抓取”或按空格键开始抓取；抓取开始时扣除单局成本。
 - 观察夹爪下降、闭合、上升、运输、掉落或出口释放。
+- 成功抓到奖品时查看获得弹窗；点击“我的收藏”查看已抓到奖品和收藏目标。
 - 点击“充值”或快捷套餐增加余额。
 
 ### 5.3 参数调整
@@ -283,11 +308,17 @@ const PROBABILITY_CONFIG = {
 };
 
 const REWARD_CONFIG = {
-  baseTryTickets: 1,
-  baseDropTickets: 3,
-  aimTicketBonus: 4,
-  gripTicketBonus: 6,
-  distanceTicketBonus: 4,
+  playCost: PLAY_COST,
+  points: {
+    noAim: 0,
+    nearMissMinAimQuality: 0.42,
+    nearMissBase: 2,
+    liftBase: 3,
+    carryBase: 4,
+    aimBonus: 4,
+    gripBonus: 6,
+    distanceBonus: 5,
+  },
 };
 ```
 
@@ -297,7 +328,7 @@ const REWARD_CONFIG = {
 - 想更强调正中落点：提高 `aimCurve`。
 - 想上升阶段更容易掉：提高 `lift.baseDrop`、`lift.maxDrop` 或 `lift.stabilityWeight`。
 - 想运输阶段更容易掉：提高 `carry.baseDrop`、`carry.distanceWeight` 或 `carry.stabilityWeight`。
-- 想让奖励反馈更明显：提高 `REWARD_CONFIG` 中的奖券奖励参数。
+- 想让奖励反馈更明显：提高 `REWARD_CONFIG.points` 中的积分奖励参数。
 - 想增加娃娃数量：提高 `PRIZE_COUNT`。
 
 ## 6. 部署说明
@@ -674,7 +705,7 @@ dist/win-unpacked/Claw Arena Demo.exe
 - 当前 Three.js 从 CDN 加载，部署环境需要允许访问 `https://unpkg.com`。
 - 如果生产环境网络无法访问 CDN，应将 Three.js 和 addons 下载到本地，并更新 `index.html` 中的 import map。
 - 该 Demo 不包含服务端账户、支付、库存持久化和真实订单逻辑。
-- 当前余额、抓取结果和娃娃状态只存在浏览器运行时内存中，刷新页面会重置。
+- 当前余额、抓取结果、积分和收藏状态只存在浏览器运行时内存中，刷新页面会重置。
 
 ## 7. 移动端交互说明
 
