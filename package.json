@@ -9,6 +9,8 @@
   "scripts": {
     "start": "electron .",
     "electron:dev": "electron .",
+    "export:unity-config": "node scripts/export-unity-config.mjs",
+    "validate:unity-config": "node scripts/validate-unity-config.mjs",
     "pack:win": "electron-builder --win dir",
     "dist": "electron-builder",
     "dist:win": "electron-builder --win"

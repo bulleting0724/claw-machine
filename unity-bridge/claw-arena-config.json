@@ -1,0 +1,2285 @@
+{
+  "schemaVersion": "unity-physics-migration.v1",
+  "generatedFor": "unity-physics-prototype",
+  "gameplay": {
+    "playCost": 3,
+    "prizeCount": 72,
+    "prizeStackLayers": 3,
+    "moveStep": 2,
+    "playArea": {
+      "minX": 4,
+      "maxX": 96,
+      "minY": 8,
+      "maxY": 92
+    },
+    "exitBoardPosition": {
+      "x": 4,
+      "y": 92
+    }
+  },
+  "probability": {
+    "machineStrength": 0.42,
+    "machineVariance": 0.045,
+    "minCatchChance": 0.02,
+    "maxCatchChance": 0.96,
+    "aimCurve": 1.65,
+    "catchQualityWeight": 0.72,
+    "shapeWeight": 0.12,
+    "strengthWeight": 0.18,
+    "slipperinessCatchPenalty": 0.12,
+    "stackCatchPenalty": 0.025,
+    "grip": {
+      "aimWeight": 0.34,
+      "sizeWeight": 0.1,
+      "layerPenalty": 0.06,
+      "weightPenalty": 0.14,
+      "slipperinessPenalty": 0.16,
+      "crowdingPenalty": 0.018,
+      "maxCrowdingPenalty": 0.12
+    },
+    "lift": {
+      "baseDrop": 0.06,
+      "stabilityWeight": 0.42,
+      "slipperinessWeight": 0.14,
+      "layerWeight": 0.04,
+      "aimProtection": 0.12,
+      "minDrop": 0.02,
+      "maxDrop": 0.62
+    },
+    "carry": {
+      "baseDrop": 0.08,
+      "distanceWeight": 0.32,
+      "stabilityWeight": 0.38,
+      "weightWeight": 0.08,
+      "swayWeight": 0.18,
+      "aimProtection": 0.08,
+      "minDrop": 0.02,
+      "maxDrop": 0.78,
+      "defaultSwayMagnitude": 0.48
+    },
+    "machineState": {
+      "maxStrengthDrift": 0.03,
+      "maxFatigue": 0.08,
+      "fatigueDecay": 0.65,
+      "lossStreakBonus": 0.015,
+      "maxLossStreakBonus": 0.08
+    },
+    "missFeedback": {
+      "minAimQuality": 0.08,
+      "maxTargetImpulse": 2.2,
+      "neighborRadius": 12,
+      "neighborLimit": 3,
+      "neighborImpulseRatio": 0.42
+    }
+  },
+  "reward": {
+    "playCost": 3,
+    "points": {
+      "noAim": 0,
+      "nearMissMinAimQuality": 0.42,
+      "nearMissBase": 2,
+      "liftBase": 3,
+      "carryBase": 4,
+      "aimBonus": 4,
+      "gripBonus": 6,
+      "distanceBonus": 5
+    },
+    "collection": {
+      "duplicateMode": "points",
+      "showGoalProgressOnWin": true
+    },
+    "economy": {
+      "pointsConvertToCoins": true,
+      "requireCoinsForRound": true,
+      "rechargeWhenBelowCost": true
+    },
+    "liftDropProgress": 0.32,
+    "carryDropProgress": 0.72
+  },
+  "machine": {
+    "cabinet": {
+      "width": 8.4,
+      "depth": 6.2,
+      "height": 6.6,
+      "floorY": -2.15,
+      "boardMapping": {
+        "xHalfRatio": 0.46,
+        "zHalfRatio": 0.43
+      }
+    },
+    "claw": {
+      "anchorY": 4.18,
+      "homeY": 2.75,
+      "dropY": -0.75,
+      "cableRadiusTop": 0.045,
+      "cableRadiusBottom": 0.052,
+      "carriageWidth": 1.05,
+      "carriageHeight": 0.5,
+      "carriageDepth": 0.72,
+      "openSpread": -0.62,
+      "closedSpread": 0.16,
+      "heldSpread": 0.08,
+      "fingerYawSplay": 0,
+      "contactMarkRadius": 0.095,
+      "contactMarkOpacity": 0.88,
+      "contactPointMaxOffset": 0.3,
+      "liftPrizeOffsetY": 0.62,
+      "carryPrizeOffsetY": 0.68,
+      "heldPrizeSway": 0.028,
+      "gripTetherRadius": 0.032,
+      "gripTetherClawY": -1.02,
+      "gripTetherRadiusFromCenter": 0.22,
+      "gripTetherMinLength": 0.04
+    },
+    "exit": {
+      "xRatio": -0.35,
+      "zRatio": 0.36,
+      "dropYOffset": 0.18
+    },
+    "physics": {
+      "clawSpringStiffness": 26,
+      "clawSpringDamping": 6.4,
+      "dropGravity": 9.8,
+      "dropBounce": 0.28,
+      "dropImpactRadius": 1.35,
+      "dropImpactLimit": 5,
+      "dropImpactStrength": 0.36,
+      "dropImpactBoardImpulse": 2.8
+    },
+    "softPile": {
+      "layerHeight": 0.36,
+      "maxCompression": 0.18,
+      "overlapRatio": 0.68,
+      "prizeVisualScale": 0.78,
+      "outlineScale": 1.045,
+      "longOutlineScale": 1.058,
+      "contactShadowOpacity": 0.4,
+      "longContactShadowOpacity": 0.46,
+      "layerBoardOffsets": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 2.4,
+          "y": -1.8
+        },
+        {
+          "x": -2.1,
+          "y": 2.2
+        }
+      ]
+    }
+  },
+  "prizeTypes": [
+    {
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "material": "fluffy-plush",
+      "color": "#bd8150",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "displayType": "plush",
+      "collectionSet": "capybara",
+      "collectionGoalId": "capybara-family",
+      "pointValue": 26,
+      "duplicatePointValue": 10,
+      "accessory": "leaf-sling",
+      "referenceImage": "卡皮巴拉.jpg"
+    },
+    {
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "material": "soft-fur-plush",
+      "color": "#d19a62",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "displayType": "plush",
+      "collectionSet": "capybara",
+      "collectionGoalId": "capybara-family",
+      "pointValue": 28,
+      "duplicatePointValue": 11,
+      "accessory": "leaf-sling",
+      "referenceImage": "卡皮巴拉.jpg"
+    },
+    {
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "material": "dense-plush",
+      "color": "#b97745",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "displayType": "plush",
+      "collectionSet": "capybara",
+      "collectionGoalId": "capybara-family",
+      "pointValue": 38,
+      "duplicatePointValue": 16,
+      "accessory": "leaf-backpack",
+      "referenceImage": "卡皮巴拉.jpg"
+    },
+    {
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "material": "premium-plush",
+      "color": "#e0a456",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "displayType": "plush",
+      "collectionSet": "capybara",
+      "collectionGoalId": "premium-capybara",
+      "pointValue": 56,
+      "duplicatePointValue": 24,
+      "accessory": "leaf-backpack",
+      "referenceImage": "卡皮巴拉.jpg"
+    }
+  ],
+  "initialPrizes": [
+    {
+      "id": "classic-capybara-1",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 0,
+      "compression": 0.02888895141426474,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.12980154545698316,
+        "y": -0.025448182225227354,
+        "z": -0.07370691781910137
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 9.382684856299312,
+        "y": 14.660464245383627
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-2",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 0,
+      "compression": 0.022967172763310374,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.04491758145112544,
+        "y": -0.0430100067704916,
+        "z": -0.07462400475936011
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 31.39765507342294,
+        "y": 24.074843277973123
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-3",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 0,
+      "compression": 0.025299331774003807,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.020404728242196142,
+        "y": 0.13247419729828835,
+        "z": 0.019505925040226427
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 38.64397529839849,
+        "y": 15.691931919832715
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-4",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 0,
+      "compression": 0.013038777369074524,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.030806781168095765,
+        "y": -0.12074140436947345,
+        "z": -0.04521103024529294
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 61.171877032487345,
+        "y": 13.821015792605468
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-5",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 0,
+      "compression": 0.024121023998595777,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.018269257723353804,
+        "y": 0.14473065465688706,
+        "z": -0.026023630839306863
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 73.46399981731548,
+        "y": 18.311020410512572
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-6",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 0,
+      "compression": 0.0022930485149845483,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.025458962562493984,
+        "y": 0.01767676658928394,
+        "z": -0.04489096411364153
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 92.7657818598735,
+        "y": 13.518987742853351
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-7",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 0,
+      "compression": 0.0030800870480015875,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.02534251326974482,
+        "y": -0.10695212557911872,
+        "z": -0.033212913338560614
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 19.681683990849805,
+        "y": 41.669802776505236
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-8",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 0,
+      "compression": 0.025689931879751386,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.02393170987535268,
+        "y": 0.0692250969260931,
+        "z": 0.028064373567234728
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 28.183913622964173,
+        "y": 44.0871700784238
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-9",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 0,
+      "compression": 0.030854728319682185,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.04521715764794498,
+        "y": 0.17778535366058348,
+        "z": -0.1050319847133942
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 47.44698204263424,
+        "y": 41.07584035814274
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-10",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 0,
+      "compression": 0.0046102715795859695,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.005572294372133911,
+        "y": 0.16576698996126651,
+        "z": -0.08635707164602355
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 59.58809503497557,
+        "y": 35.57508703027386
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-11",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 0,
+      "compression": 0.033012803648598495,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.09752875205036252,
+        "y": -0.049564598053693766,
+        "z": 0.042121358405333015
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 75.88671017546828,
+        "y": 40.84343277700711
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-12",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 0,
+      "compression": 0.0027933101681992412,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.11694170894753189,
+        "y": -0.09345133848488331,
+        "z": 0.0907174114282243
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 91.70992745495712,
+        "y": 45.274626110610555
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-13",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 0,
+      "compression": 0.01294931730721146,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.007614452569745484,
+        "y": 0.026123141348361967,
+        "z": 0.11904658501176164
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 14.010379904651394,
+        "y": 65.96486793593039
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-14",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 0,
+      "compression": 0.02727418863680214,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.06730547061841935,
+        "y": -0.08930086009204387,
+        "z": 0.025670299596618866
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 27.223290887791663,
+        "y": 55.41128811289091
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-15",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 0,
+      "compression": 0.027823922005482022,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.120294857240282,
+        "y": -0.04389349356293678,
+        "z": 0.0103654297250323
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 41.78936472464974,
+        "y": 61.60167201899458
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-16",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 0,
+      "compression": 0.004321446414105595,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.08392428072262555,
+        "y": 0.12973026596009732,
+        "z": -0.12898116470919924
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 56.71684398419534,
+        "y": 63.15543711182195
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-17",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 0,
+      "compression": 0.02449841889087111,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.07617058251705021,
+        "y": -0.059723755717277525,
+        "z": -0.03485310721071437
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 71.51606677576278,
+        "y": 62.475859491531736
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-18",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 0,
+      "compression": 0.0003745213663205505,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.06292720205802471,
+        "y": -0.039963307008147236,
+        "z": -0.059959973432589325
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 84.47985737405098,
+        "y": 55.133550463360734
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-19",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 0,
+      "compression": 0.02547425754833967,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.05268705201987177,
+        "y": -0.14034408554434777,
+        "z": 0.03353224007366225
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 19.98975017745669,
+        "y": 75.82118310012389
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-20",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 0,
+      "compression": 0.022981249797157946,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.06334974724519998,
+        "y": 0.15539588682353497,
+        "z": 0.06739564710808918
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 36.261380333074676,
+        "y": 85.25946880471427
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-21",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 0,
+      "compression": 0.03483003600034863,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": -0.027388976334594195,
+        "y": 0.108901889026165,
+        "z": 0.0593600030723028
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 49.422374361697585,
+        "y": 86.13438387260307
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-22",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 0,
+      "compression": 0.03173536644782871,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.03818016701657325,
+        "y": 0.059468125775456425,
+        "z": 0.035757236219476914
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 64.60274078281597,
+        "y": 84.6056460543396
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-23",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 0,
+      "compression": 0.014159000706858934,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.044213606589473785,
+        "y": -0.09119664743542671,
+        "z": -0.08720902109565214
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 78.78442740628496,
+        "y": 78.4064411180513
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-24",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 0,
+      "compression": 0.01921400449704379,
+      "pileHeight": 0,
+      "supportIds": [],
+      "restingTilt": {
+        "x": 0.0656235089795664,
+        "y": -0.12170349933207035,
+        "z": 0.0864310988332145
+      },
+      "floatAmount": 0.016,
+      "position": {
+        "x": 95.7567119573243,
+        "y": 79.51439941194374
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-25",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 1,
+      "compression": 0.1279950839281082,
+      "pileHeight": 0.5975233131473884,
+      "supportIds": [
+        "classic-capybara-1",
+        "sleepy-capybara-2",
+        "green-bag-capybara-3"
+      ],
+      "restingTilt": {
+        "x": -0.18720140416945324,
+        "y": -0.10613322093151509,
+        "z": 0.02542849175529216
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 22.25009811444627,
+        "y": 14.450139548100852
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-26",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 1,
+      "compression": 0.1373623454058543,
+      "pileHeight": 0.5363737608985044,
+      "supportIds": [
+        "green-bag-capybara-3",
+        "sleepy-capybara-2"
+      ],
+      "restingTilt": {
+        "x": -0.16264724379137072,
+        "y": 0.08624978749081492,
+        "z": 0.07967198460440847
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 35.162817074717836,
+        "y": 17.01895405031003
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-27",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 1,
+      "compression": 0.19098098299466076,
+      "pileHeight": 0.5873101686857641,
+      "supportIds": [
+        "green-bag-capybara-3",
+        "sleepy-capybara-2"
+      ],
+      "restingTilt": {
+        "x": -0.17303399173439946,
+        "y": -0.06640258030034601,
+        "z": -0.0048991668255844245
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 36.69302418179315,
+        "y": 14.189812284201723
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-28",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 1,
+      "compression": 0.15214277026709172,
+      "pileHeight": 0.6198142186234706,
+      "supportIds": [
+        "golden-capybara-4"
+      ],
+      "restingTilt": {
+        "x": -0.1412282583578024,
+        "y": -0.033872344605624674,
+        "z": -0.037355098526485594
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 61.8765719429057,
+        "y": 11.9735511213307
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-29",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 1,
+      "compression": 0.14809813311323522,
+      "pileHeight": 0.6210455158794299,
+      "supportIds": [
+        "classic-capybara-5",
+        "golden-capybara-4"
+      ],
+      "restingTilt": {
+        "x": 0.09150881069186936,
+        "y": 0.0602396481949836,
+        "z": 0.17721621009793295
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 67.61276079707687,
+        "y": 18.451074174260757
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-30",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 1,
+      "compression": 0.09879341461230069,
+      "pileHeight": 0.5953297858824023,
+      "supportIds": [
+        "sleepy-capybara-6"
+      ],
+      "restingTilt": {
+        "x": -0.17488365022511584,
+        "y": 0.16847190940752624,
+        "z": 0.031016214187012066
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 91.9503557112916,
+        "y": 11.547457420322807
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-31",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 1,
+      "compression": 0.10698235121555627,
+      "pileHeight": 0.5832277538072319,
+      "supportIds": [
+        "green-bag-capybara-7"
+      ],
+      "restingTilt": {
+        "x": 0.12073519239647296,
+        "y": 0.13344388450495898,
+        "z": 0.14817296096419408
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 18.20732955825394,
+        "y": 42.909625214774586
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-32",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 1,
+      "compression": 0.19058114882092925,
+      "pileHeight": 0.5534201017691754,
+      "supportIds": [
+        "sleepy-capybara-2"
+      ],
+      "restingTilt": {
+        "x": -0.07083850313751497,
+        "y": -0.04109388694167137,
+        "z": 0.17257400695368594
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 29.515172095311705,
+        "y": 22.94038501664414
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-33",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 1,
+      "compression": 0.17549807380884885,
+      "pileHeight": 0.6013038951916622,
+      "supportIds": [
+        "classic-capybara-9"
+      ],
+      "restingTilt": {
+        "x": 0.13140655836855783,
+        "y": -0.11442490330897272,
+        "z": -0.1496088036228601
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 50.157707238773156,
+        "y": 42.77737232295823
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-34",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 1,
+      "compression": 0.12555203428957612,
+      "pileHeight": 0.5808612064206041,
+      "supportIds": [
+        "sleepy-capybara-10",
+        "green-bag-capybara-11"
+      ],
+      "restingTilt": {
+        "x": -0.056409937354910594,
+        "y": -0.07073869446292519,
+        "z": 0.18676478159691132
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 64.1339750458659,
+        "y": 37.61136248157474
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-35",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 1,
+      "compression": 0.15122409763745964,
+      "pileHeight": 0.5664574883043767,
+      "supportIds": [
+        "green-bag-capybara-11",
+        "golden-capybara-12",
+        "sleepy-capybara-18"
+      ],
+      "restingTilt": {
+        "x": 0.04986401078974587,
+        "y": -0.16254997068084776,
+        "z": 0.18253361057844147
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 77.54177696788403,
+        "y": 45.50752069968388
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-36",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 1,
+      "compression": 0.16828925037290904,
+      "pileHeight": 0.5360601285713725,
+      "supportIds": [
+        "golden-capybara-12"
+      ],
+      "restingTilt": {
+        "x": 0.2002302921309883,
+        "y": 0.08858270030468703,
+        "z": 0.029619175158870647
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 91.68249632660448,
+        "y": 47.72228833388121
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-37",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 1,
+      "compression": 0.15984831692650914,
+      "pileHeight": 0.5931722651900724,
+      "supportIds": [
+        "classic-capybara-13"
+      ],
+      "restingTilt": {
+        "x": 0.06388840456063509,
+        "y": 0.03417269845493138,
+        "z": 0.14845365547389228
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 10.619072945934647,
+        "y": 67.80256722393014
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-38",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 1,
+      "compression": 0.14923846517223865,
+      "pileHeight": 0.5320151554820128,
+      "supportIds": [
+        "sleepy-capybara-14",
+        "green-bag-capybara-15",
+        "golden-capybara-8"
+      ],
+      "restingTilt": {
+        "x": 0.10487688671179726,
+        "y": 0.07887576358392834,
+        "z": -0.14606246771758558
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 33.100601192593494,
+        "y": 56.939490295547465
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-39",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 1,
+      "compression": 0.17034010955132545,
+      "pileHeight": 0.5419828931618483,
+      "supportIds": [
+        "green-bag-capybara-15",
+        "golden-capybara-16",
+        "sleepy-capybara-14"
+      ],
+      "restingTilt": {
+        "x": 0.09652924350697359,
+        "y": -0.17268672955222428,
+        "z": -0.16789844409416713
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 45.042075283851744,
+        "y": 62.330303131786465
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-40",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 1,
+      "compression": 0.15551422439049928,
+      "pileHeight": 0.5887472637555563,
+      "supportIds": [
+        "golden-capybara-16"
+      ],
+      "restingTilt": {
+        "x": 0.13372621686340197,
+        "y": -0.16966711632907389,
+        "z": 0.11265904521572205
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 54.35607485100713,
+        "y": 65.14955859655633
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-41",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 1,
+      "compression": 0.13869480572640897,
+      "pileHeight": 0.5495956908961758,
+      "supportIds": [
+        "classic-capybara-17"
+      ],
+      "restingTilt": {
+        "x": 0.14294806201738638,
+        "y": -0.17653549580834804,
+        "z": 0.05703412342477563
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 71.26972412386328,
+        "y": 65.02777568340417
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-42",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 1,
+      "compression": 0.1801673387223855,
+      "pileHeight": 0.60845686143348,
+      "supportIds": [
+        "sleepy-capybara-18",
+        "golden-capybara-12"
+      ],
+      "restingTilt": {
+        "x": 0.16736169443218504,
+        "y": 0.11160215450450778,
+        "z": 0.06120966503749889
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 85.29632966517141,
+        "y": 55.27032761987491
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-43",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 1,
+      "compression": 0.1895642040576786,
+      "pileHeight": 0.5236617798306049,
+      "supportIds": [
+        "green-bag-capybara-19",
+        "golden-capybara-20",
+        "classic-capybara-13"
+      ],
+      "restingTilt": {
+        "x": -0.0672548933725324,
+        "y": -0.0073135009501129385,
+        "z": 0.17261321074411187
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 18.81064302988434,
+        "y": 75.39517840803387
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-44",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 1,
+      "compression": 0.1704284064983949,
+      "pileHeight": 0.6144392886365765,
+      "supportIds": [
+        "golden-capybara-20",
+        "green-bag-capybara-15",
+        "classic-capybara-21"
+      ],
+      "restingTilt": {
+        "x": 0.18270878540054464,
+        "y": -0.06508239056915044,
+        "z": -0.101286724975466
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 43.05992907594385,
+        "y": 79.30092576627435
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-45",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 1,
+      "compression": 0.16745038105174898,
+      "pileHeight": 0.6172878759423271,
+      "supportIds": [
+        "classic-capybara-21",
+        "golden-capybara-20"
+      ],
+      "restingTilt": {
+        "x": -0.04651387530128044,
+        "y": 0.10601455313153564,
+        "z": 0.15295966849726633
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 42.4455156269797,
+        "y": 85.76504646737
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-46",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 1,
+      "compression": 0.1256965145515278,
+      "pileHeight": 0.5718374458913691,
+      "supportIds": [
+        "sleepy-capybara-22",
+        "green-bag-capybara-23"
+      ],
+      "restingTilt": {
+        "x": -0.04935006869276061,
+        "y": -0.06389444639906287,
+        "z": 0.15206727710173287
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 64.86267174376303,
+        "y": 82.07710846452869
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-47",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 1,
+      "compression": 0.15759707142598928,
+      "pileHeight": 0.5392507863607259,
+      "supportIds": [
+        "green-bag-capybara-23",
+        "golden-capybara-24"
+      ],
+      "restingTilt": {
+        "x": -0.1582504400408855,
+        "y": -0.1484435008931905,
+        "z": -0.003861806047689333
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 83.93636744451024,
+        "y": 75.40908140924567
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-48",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 1,
+      "compression": 0.14926481652539225,
+      "pileHeight": 0.5944954661577009,
+      "supportIds": [
+        "golden-capybara-24"
+      ],
+      "restingTilt": {
+        "x": -0.14435809646766015,
+        "y": -0.10188554406166077,
+        "z": -0.014948066265078207
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 96,
+        "y": 76.96744425705806
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-49",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 2,
+      "compression": 0.13751367781311274,
+      "pileHeight": 0.9415634646142211,
+      "supportIds": [
+        "classic-capybara-1",
+        "classic-capybara-25",
+        "golden-capybara-32"
+      ],
+      "restingTilt": {
+        "x": 0.09354138622344914,
+        "y": -0.15375505275093018,
+        "z": -0.1659223372298943
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 18.67992680472864,
+        "y": 17.210573704997653
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-50",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 2,
+      "compression": 0.12521609409246592,
+      "pileHeight": 0.9017885693327059,
+      "supportIds": [
+        "golden-capybara-32",
+        "sleepy-capybara-2"
+      ],
+      "restingTilt": {
+        "x": -0.1710545749678742,
+        "y": 0.05628617411479354,
+        "z": 0.07154093152482849
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 28.672987625915965,
+        "y": 21.293548453109455
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-51",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 2,
+      "compression": 0.11946149970404804,
+      "pileHeight": 0.5601201479092242,
+      "supportIds": [
+        "sleepy-capybara-2"
+      ],
+      "restingTilt": {
+        "x": -0.08265086225543689,
+        "y": 0.09753642789088189,
+        "z": 0.10875866572604476
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 29.954352145301165,
+        "y": 23.056274931810513
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-52",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 2,
+      "compression": 0.14483156280126422,
+      "pileHeight": 0.5588156278046781,
+      "supportIds": [
+        "golden-capybara-4"
+      ],
+      "restingTilt": {
+        "x": -0.10060429800009621,
+        "y": -0.0934059015288949,
+        "z": 0.14985553657926642
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 59.390170373331955,
+        "y": 12.250335663522495
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-53",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 2,
+      "compression": 0.1534700527228415,
+      "pileHeight": 0.8498746313749814,
+      "supportIds": [
+        "classic-capybara-5",
+        "classic-capybara-29"
+      ],
+      "restingTilt": {
+        "x": 0.027195120565926965,
+        "y": -0.001236512018367648,
+        "z": 0.1770097627969198
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 68.75204318207199,
+        "y": 19.044750496775812
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-54",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 2,
+      "compression": 0.14148509052116423,
+      "pileHeight": 0.7712230802346022,
+      "supportIds": [
+        "classic-capybara-5",
+        "sleepy-capybara-6",
+        "sleepy-capybara-30"
+      ],
+      "restingTilt": {
+        "x": -0.03453647539572573,
+        "y": 0.027019113320857286,
+        "z": -0.17718866071276648
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 87.1965783707834,
+        "y": 14.330659409474942
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-55",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 2,
+      "compression": 0.20078338057734071,
+      "pileHeight": 1.1292177054300907,
+      "supportIds": [
+        "green-bag-capybara-31"
+      ],
+      "restingTilt": {
+        "x": 0.14435832399524368,
+        "y": -0.07405264106579125,
+        "z": -0.021546513616672133
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 19.042458123809382,
+        "y": 45.27592695589681
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-56",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 2,
+      "compression": 0.1555926527036354,
+      "pileHeight": 0.5596179323947988,
+      "supportIds": [
+        "golden-capybara-8",
+        "green-bag-capybara-7"
+      ],
+      "restingTilt": {
+        "x": 0.09998355578428517,
+        "y": -0.17038291342556475,
+        "z": -0.16146055872122222
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 26.822331981424504,
+        "y": 43.89236384547454
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-57",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 2,
+      "compression": 0.18031204327940942,
+      "pileHeight": 0.7982124384393295,
+      "supportIds": [
+        "classic-capybara-33",
+        "classic-capybara-9",
+        "sleepy-capybara-10"
+      ],
+      "restingTilt": {
+        "x": -0.022777871206502192,
+        "y": -0.05483212455175817,
+        "z": -0.171776271308525
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 53.376205622838995,
+        "y": 40.30318572801783
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-58",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 2,
+      "compression": 0.18800325492862613,
+      "pileHeight": 1.1910173590132969,
+      "supportIds": [
+        "sleepy-capybara-34"
+      ],
+      "restingTilt": {
+        "x": 0.15987138295264405,
+        "y": 0.03915191112086177,
+        "z": -0.05048991650564911
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 64.75931419930475,
+        "y": 39.26144479451153
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-59",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 2,
+      "compression": 0.12693599647842346,
+      "pileHeight": 0.9276586908042743,
+      "supportIds": [
+        "green-bag-capybara-11",
+        "green-bag-capybara-35",
+        "sleepy-capybara-34"
+      ],
+      "restingTilt": {
+        "x": 0.015904463226092957,
+        "y": 0.10056388749741017,
+        "z": -0.21764121020058574
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 77.84979843801287,
+        "y": 41.75678274272707
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-60",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 2,
+      "compression": 0.1275027094548568,
+      "pileHeight": 0.5530115467409603,
+      "supportIds": [
+        "golden-capybara-12"
+      ],
+      "restingTilt": {
+        "x": 0.11294620006134819,
+        "y": 0.15592593390494586,
+        "z": 0.15507525089289734
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 88.49389944872449,
+        "y": 46.957058231996356
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-61",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 2,
+      "compression": 0.1716168580017984,
+      "pileHeight": 0.7441406203880906,
+      "supportIds": [
+        "classic-capybara-13",
+        "classic-capybara-37",
+        "sleepy-capybara-14"
+      ],
+      "restingTilt": {
+        "x": 0.017826143025877057,
+        "y": -0.08379852983169257,
+        "z": -0.20731686943678146
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 17.982363370745755,
+        "y": 64.37136615877463
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-62",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 2,
+      "compression": 0.17210555874276906,
+      "pileHeight": 0.8669174597758336,
+      "supportIds": [
+        "sleepy-capybara-14",
+        "sleepy-capybara-38"
+      ],
+      "restingTilt": {
+        "x": -0.1500418294487811,
+        "y": 0.13813492113724352,
+        "z": -0.12469964730878706
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 32.450776723643145,
+        "y": 53.313897136757014
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-63",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 2,
+      "compression": 0.20048508894629777,
+      "pileHeight": 0.5321784140031786,
+      "supportIds": [
+        "green-bag-capybara-15"
+      ],
+      "restingTilt": {
+        "x": -0.02778490876709048,
+        "y": -0.14710120146162808,
+        "z": 0.2009598809928632
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 39.56829932023391,
+        "y": 61.400503851696016
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-64",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 2,
+      "compression": 0.17078309516888113,
+      "pileHeight": 0.8218941300685053,
+      "supportIds": [
+        "golden-capybara-16",
+        "golden-capybara-40"
+      ],
+      "restingTilt": {
+        "x": -0.09402671070771793,
+        "y": 0.14520752057433128,
+        "z": -0.10061263773615775
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 57.5769763970297,
+        "y": 62.36991151066232
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-65",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 2,
+      "compression": 0.1396183979138732,
+      "pileHeight": 0.7998769031564396,
+      "supportIds": [
+        "classic-capybara-17",
+        "classic-capybara-41",
+        "sleepy-capybara-18"
+      ],
+      "restingTilt": {
+        "x": -0.14599090306762103,
+        "y": -0.12386438271962105,
+        "z": -0.09330724953199147
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 74.44186135920135,
+        "y": 59.78603354428411
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-66",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 2,
+      "compression": 0.18346683240029962,
+      "pileHeight": 0.8266736335793046,
+      "supportIds": [
+        "sleepy-capybara-42",
+        "sleepy-capybara-18"
+      ],
+      "restingTilt": {
+        "x": 0.1243102543028669,
+        "y": -0.04934050569310784,
+        "z": 0.17261367535303596
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 83.3072535393125,
+        "y": 56.6648318311257
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-67",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 2,
+      "compression": 0.11037220823578536,
+      "pileHeight": 1.1329003619380298,
+      "supportIds": [
+        "green-bag-capybara-43"
+      ],
+      "restingTilt": {
+        "x": -0.007002473778569822,
+        "y": -0.08409820281900465,
+        "z": 0.178118777827721
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 15.380151842984858,
+        "y": 74.78785673170772
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-68",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 2,
+      "compression": 0.18382694014813752,
+      "pileHeight": 0.5307149490403943,
+      "supportIds": [
+        "golden-capybara-20"
+      ],
+      "restingTilt": {
+        "x": -0.09388160767932303,
+        "y": 0.073500807993114,
+        "z": -0.12562819079273807
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 39.80625756275198,
+        "y": 83.7170346449055
+      },
+      "caught": false
+    },
+    {
+      "id": "classic-capybara-69",
+      "kind": "classic-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.04,
+      "weightClass": 1.02,
+      "slipperiness": 0.18,
+      "shapeStability": 0.12,
+      "catchRadius": 6.488,
+      "stackLayer": 2,
+      "compression": 0.13811130927875637,
+      "pileHeight": 0.736062156520784,
+      "supportIds": [
+        "classic-capybara-45",
+        "classic-capybara-21",
+        "golden-capybara-20"
+      ],
+      "restingTilt": {
+        "x": 0.21055546875954329,
+        "y": -0.1637464667391032,
+        "z": -0.036488222563872935
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 43.14785618742365,
+        "y": 88.5287664501014
+      },
+      "caught": false
+    },
+    {
+      "id": "sleepy-capybara-70",
+      "kind": "sleepy-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1,
+      "weightClass": 0.98,
+      "slipperiness": 0.2,
+      "shapeStability": 0.1,
+      "catchRadius": 6.4,
+      "stackLayer": 2,
+      "compression": 0.16770406026858836,
+      "pileHeight": 0.7882429580359409,
+      "supportIds": [
+        "sleepy-capybara-22",
+        "sleepy-capybara-46",
+        "classic-capybara-21"
+      ],
+      "restingTilt": {
+        "x": -0.05611642952127592,
+        "y": 0.08367897497490048,
+        "z": 0.17378636218193325
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 58.123333072186426,
+        "y": 82.84639453725264
+      },
+      "caught": false
+    },
+    {
+      "id": "green-bag-capybara-71",
+      "kind": "green-bag-capybara",
+      "visualType": "capybara-plush",
+      "shape": "backpack-capybara",
+      "size": 1.08,
+      "weightClass": 1.08,
+      "slipperiness": 0.16,
+      "shapeStability": 0.13,
+      "catchRadius": 6.5760000000000005,
+      "stackLayer": 2,
+      "compression": 0.15627384417690338,
+      "pileHeight": 0.8103175936063441,
+      "supportIds": [
+        "sleepy-capybara-22",
+        "sleepy-capybara-46",
+        "green-bag-capybara-23"
+      ],
+      "restingTilt": {
+        "x": -0.17358674505580213,
+        "y": -0.03605269831605255,
+        "z": -0.031469024113246466
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 69.50170332377252,
+        "y": 79.63144505414265
+      },
+      "caught": false
+    },
+    {
+      "id": "golden-capybara-72",
+      "kind": "golden-capybara",
+      "visualType": "capybara-plush",
+      "shape": "round-capybara",
+      "size": 1.06,
+      "weightClass": 1.04,
+      "slipperiness": 0.14,
+      "shapeStability": 0.15,
+      "catchRadius": 6.532,
+      "stackLayer": 2,
+      "compression": 0.18642057843040674,
+      "pileHeight": 0.6059061428240501,
+      "supportIds": [
+        "golden-capybara-24"
+      ],
+      "restingTilt": {
+        "x": -0.20092601806602595,
+        "y": 0.14192486621439457,
+        "z": 0.022140460756887814
+      },
+      "floatAmount": 0.006,
+      "position": {
+        "x": 96,
+        "y": 76.83653577753223
+      },
+      "caught": false
+    }
+  ],
+  "collectionGoals": [
+    {
+      "id": "capybara-family",
+      "titleKey": "collectionGoal.capybaraFamily",
+      "requiredPrizeKinds": [
+        "classic-capybara",
+        "sleepy-capybara",
+        "green-bag-capybara"
+      ],
+      "physicalRewardKey": "physicalReward.smallGift"
+    },
+    {
+      "id": "premium-capybara",
+      "titleKey": "collectionGoal.premiumCapybara",
+      "requiredPrizeKinds": [
+        "classic-capybara",
+        "sleepy-capybara",
+        "green-bag-capybara",
+        "golden-capybara"
+      ],
+      "physicalRewardKey": "physicalReward.premiumGift"
+    }
+  ]
+}

@@ -1109,12 +1109,15 @@ export class SceneAdapter {
   getPrizeHangPosition(hangOffset) {
     const grip = this.getActiveGripProfile();
     const contact = grip?.contactLocal ?? { x: 0, y: 0, z: 0 };
+    const prize = this.activeGripPrize;
+    const visualScale = prize?.userData?.visualRoot?.scale?.y ?? 1;
     const swayAmount = clawDefinition.heldPrizeSway ?? 0.04;
     const swayX = Math.sin(performance.now() * 0.012) * swayAmount;
     const swayZ = Math.cos(performance.now() * 0.01) * swayAmount;
+    const contactPullUp = contact.y * visualScale * 0.34;
     return new THREE.Vector3(
       this.clawTarget.position.x - contact.x * 0.82 + swayX,
-      this.clawTarget.position.y - hangOffset - contact.y * 0.08,
+      this.clawTarget.position.y - hangOffset + contactPullUp,
       this.clawTarget.position.z - contact.z * 0.82 + swayZ,
     );
   }
@@ -1161,7 +1164,7 @@ export class SceneAdapter {
       const mark = new THREE.Mesh(new THREE.SphereGeometry(radius, 16, 10), material);
       mark.position.set(
         grip.contactLocal.x + Math.cos(angle) * 0.24,
-        grip.contactLocal.y + (i === 0 ? 0.1 : -0.08),
+        grip.contactLocal.y + (i === 0 ? 0.02 : -0.1),
         0.34 + grip.contactLocal.z * 0.32 + Math.sin(angle) * 0.1,
       );
       markLocalPositions.push(mark.position.clone());
@@ -1215,18 +1218,21 @@ export class SceneAdapter {
 
     const markLocalPositions = grip.markLocalPositions ?? [];
     const up = new THREE.Vector3(0, 1, 0);
+    const clawY = clawDefinition.gripTetherClawY ?? -1.02;
+    const clawRadius = clawDefinition.gripTetherRadiusFromCenter ?? 0.22;
+    const minLength = clawDefinition.gripTetherMinLength ?? 0.04;
     tethers.children.forEach((tether, index) => {
       const angle = grip.contactAngle + index * (Math.PI * 2 / 3);
       const clawPoint = this.clawTarget.localToWorld(new THREE.Vector3(
-        Math.cos(angle) * 0.28,
-        -0.86,
-        Math.sin(angle) * 0.28,
+        Math.cos(angle) * clawRadius,
+        clawY,
+        Math.sin(angle) * clawRadius,
       ));
       const markLocal = markLocalPositions[index] ?? grip.contactLocal;
       const prizePoint = visualRoot.localToWorld(markLocal.clone());
       const delta = prizePoint.clone().sub(clawPoint);
       const length = delta.length();
-      if (length < 0.001) {
+      if (length < minLength) {
         tether.visible = false;
         return;
       }

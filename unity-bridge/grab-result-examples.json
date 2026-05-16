@@ -1,0 +1,221 @@
+{
+  "schemaVersion": "unity-physics-migration.v1",
+  "examples": [
+    {
+      "name": "successful-grab",
+      "result": {
+        "success": true,
+        "prizeId": "classic-capybara-1",
+        "prizeKind": "classic-capybara",
+        "closePosition": {
+          "x": 42.5,
+          "y": 55.2
+        },
+        "contactPoints": [
+          {
+            "x": 42.1,
+            "y": 55,
+            "z": 1.12,
+            "part": "left-claw-tip"
+          },
+          {
+            "x": 42.7,
+            "y": 54.8,
+            "z": 1.08,
+            "part": "right-claw-tip"
+          },
+          {
+            "x": 42.4,
+            "y": 55.5,
+            "z": 1.16,
+            "part": "rear-claw-tip"
+          }
+        ],
+        "gripQuality": 0.78,
+        "aimQuality": 0.86,
+        "dropped": false,
+        "dropStage": null,
+        "dropPosition": null,
+        "impactedPrizes": [],
+        "finalPrizeStates": [
+          {
+            "prizeId": "classic-capybara-1",
+            "boardPosition": {
+              "x": 4,
+              "y": 92
+            },
+            "caught": true,
+            "restingTilt": {
+              "x": 0,
+              "y": 0.12,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "lift-drop",
+      "result": {
+        "success": false,
+        "prizeId": "sleepy-capybara-2",
+        "prizeKind": "sleepy-capybara",
+        "closePosition": {
+          "x": 47.8,
+          "y": 61.1
+        },
+        "contactPoints": [
+          {
+            "x": 47.5,
+            "y": 60.8,
+            "z": 0.92,
+            "part": "left-claw-tip"
+          },
+          {
+            "x": 48.1,
+            "y": 61,
+            "z": 0.9,
+            "part": "right-claw-tip"
+          }
+        ],
+        "gripQuality": 0.42,
+        "aimQuality": 0.64,
+        "dropped": true,
+        "dropStage": "lift",
+        "dropPosition": {
+          "x": 48.6,
+          "y": 61.7
+        },
+        "impactedPrizes": [
+          {
+            "prizeId": "green-bag-capybara-3",
+            "boardPosition": {
+              "x": 50.1,
+              "y": 62.4
+            },
+            "impulse": 0.38
+          }
+        ],
+        "finalPrizeStates": [
+          {
+            "prizeId": "sleepy-capybara-2",
+            "boardPosition": {
+              "x": 48.6,
+              "y": 61.7
+            },
+            "caught": false,
+            "restingTilt": {
+              "x": 0.08,
+              "y": -0.16,
+              "z": 0.11
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "carry-drop",
+      "result": {
+        "success": false,
+        "prizeId": "green-bag-capybara-3",
+        "prizeKind": "green-bag-capybara",
+        "closePosition": {
+          "x": 72.2,
+          "y": 34.6
+        },
+        "contactPoints": [
+          {
+            "x": 71.9,
+            "y": 34.4,
+            "z": 1.2,
+            "part": "left-claw-tip"
+          },
+          {
+            "x": 72.4,
+            "y": 34.9,
+            "z": 1.15,
+            "part": "right-claw-tip"
+          }
+        ],
+        "gripQuality": 0.51,
+        "aimQuality": 0.73,
+        "dropped": true,
+        "dropStage": "carry",
+        "dropPosition": {
+          "x": 38.5,
+          "y": 75.4
+        },
+        "impactedPrizes": [
+          {
+            "prizeId": "golden-capybara-4",
+            "boardPosition": {
+              "x": 39.2,
+              "y": 76.1
+            },
+            "impulse": 0.62
+          },
+          {
+            "prizeId": "classic-capybara-5",
+            "boardPosition": {
+              "x": 37.4,
+              "y": 74.6
+            },
+            "impulse": 0.34
+          }
+        ],
+        "finalPrizeStates": [
+          {
+            "prizeId": "green-bag-capybara-3",
+            "boardPosition": {
+              "x": 38.5,
+              "y": 75.4
+            },
+            "caught": false,
+            "restingTilt": {
+              "x": -0.18,
+              "y": 0.22,
+              "z": 0.09
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "miss-with-impact",
+      "result": {
+        "success": false,
+        "prizeId": null,
+        "prizeKind": null,
+        "closePosition": {
+          "x": 63.2,
+          "y": 45.7
+        },
+        "contactPoints": [],
+        "gripQuality": 0.16,
+        "aimQuality": 0.31,
+        "dropped": false,
+        "dropStage": null,
+        "dropPosition": null,
+        "impactedPrizes": [
+          {
+            "prizeId": "sleepy-capybara-6",
+            "boardPosition": {
+              "x": 64.1,
+              "y": 46.8
+            },
+            "impulse": 0.44
+          },
+          {
+            "prizeId": "classic-capybara-7",
+            "boardPosition": {
+              "x": 65.4,
+              "y": 45.2
+            },
+            "impulse": 0.18
+          }
+        ],
+        "finalPrizeStates": []
+      }
+    }
+  ]
+}

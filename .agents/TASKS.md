@@ -305,3 +305,19 @@ This file records completed implementation tasks for future agents. Read it befo
 - Platform notes: Pointer Events cover mouse, touch, and stylus on Web, Android, iOS, and PC/Electron while keeping keyboard direction movement unchanged. The change stays in the Web input/platform layer and reuses core `MOVE_STEP` and `PLAY_AREA` rules.
 - Validation: Ran `node --check` for `src/app.js` and `src/i18n.js`; verified the local static server returns 200 for `src/app.js`.
 - Follow-ups: Refresh the browser and test on a phone-sized viewport to tune hold interval if the claw feels too fast or too slow.
+
+## 2026-05-10 - Held Prize Contact Tightening
+
+- Request: Improve successful grab visuals because the claw and prize can still look suspended apart.
+- Changes: Tuned `src/assets/machine-definitions.js` held-prize contact parameters to pull held prizes closer to the claw, reduce sway gap, and make grip tethers/marks more visible. Updated `src/scene-adapter.js` so held-prize height accounts for the active contact point and tether anchors sit closer to claw tips. Updated `PRODUCT.md` with the tighter contact behavior.
+- Platform notes: Rendering-adapter and visual tuning only. Core catch probability, reward settlement, prize descriptors, Web/mobile/PC input, and future Unity engine boundaries remain unchanged.
+- Validation: Ran `node --check` for `src/scene-adapter.js`, `src/assets/machine-definitions.js`, and `src/app.js`; verified the local static server returns 200 for `src/scene-adapter.js`.
+- Follow-ups: Refresh the browser and retest a successful grab from front and top camera views; tune `liftPrizeOffsetY`, `carryPrizeOffsetY`, and `gripTetherClawY` if the prize looks too high or too compressed.
+
+## 2026-05-10 - Unity Migration Bridge Baseline
+
+- Request: Apply `migrate-to-unity-physics` until a runnable Unity environment is required.
+- Changes: Added `src/core/engine-export.js`, Unity bridge export and validation scripts, generated `unity-bridge/claw-arena-config.json` and `grab-result-examples.json`, and documented the Three.js baseline, engine-neutral contracts, and Unity project requirements. Marked OpenSpec tasks 1.1 through 3.1 complete.
+- Platform notes: The bridge exports plain JSON with gameplay, prize, machine, probability, reward, collection, and initial prize data for future Unity import. It does not import Three.js, DOM, Electron, or Unity APIs, so Web, Android, iOS, PC/Electron, and future Unity paths keep separate platform boundaries.
+- Validation: Ran `node --check` for `src/core/engine-export.js`, `scripts/export-unity-config.mjs`, and `scripts/validate-unity-config.mjs`; ran `npm.cmd run export:unity-config` and `npm.cmd run validate:unity-config`; verified generated JSON parses and contains no `three`, `mesh`, `dom`, `browser`, `electron`, or `function` terms; verified the local Three.js reference server returns 200 for `/` and `src/app.js`.
+- Follow-ups: Install Unity 2022.3 LTS or newer with Windows build support, then continue from OpenSpec task 3.2 to create the runnable physics prototype scene.

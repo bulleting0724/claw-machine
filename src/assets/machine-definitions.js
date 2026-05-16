@@ -22,13 +22,16 @@ export const clawDefinition = {
   closedSpread: 0.16,
   heldSpread: 0.08,
   fingerYawSplay: 0,
-  contactMarkRadius: 0.075,
-  contactMarkOpacity: 0.82,
-  contactPointMaxOffset: 0.26,
-  liftPrizeOffsetY: 0.82,
-  carryPrizeOffsetY: 0.9,
-  heldPrizeSway: 0.035,
-  gripTetherRadius: 0.018,
+  contactMarkRadius: 0.095,
+  contactMarkOpacity: 0.88,
+  contactPointMaxOffset: 0.3,
+  liftPrizeOffsetY: 0.62,
+  carryPrizeOffsetY: 0.68,
+  heldPrizeSway: 0.028,
+  gripTetherRadius: 0.032,
+  gripTetherClawY: -1.02,
+  gripTetherRadiusFromCenter: 0.22,
+  gripTetherMinLength: 0.04,
 };
 
 export const exitDefinition = {
